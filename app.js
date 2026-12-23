@@ -61,6 +61,8 @@
   var playerAutoIndex = 0;
   var inlineEditing = null; // {id, input, original} pendant un double-clic d'édition
   var contextTarget = null;  // cible du menu clic-droit courant
+  var lastClickEl = { id: null, time: 0 };   // dernier pointerdown sur le canevas
+  var lastLayerClick = { id: null, time: 0 }; // dernier clic dans la liste des calques
   var scale = 80;
   var dragging = null;
   var history = [];
@@ -377,9 +379,21 @@
       return;
     }
     var id = node.dataset.id;
-    selectElement(id);
+    if (id !== selectedId || rightTab !== "element") selectElement(id);
     var el = findElement(id);
     if (!el) return;
+    // Détection du double-clic dès le pointerdown : le re-render au premier clic
+    // remplace le nœud sous le curseur, ce qui empêche l'événement dblclick natif
+    // d'atteindre l'élément dans les vrais navigateurs (surtout pour les textes).
+    var nowClick = Date.now();
+    var isDoubleClick = lastClickEl.id === id && (nowClick - lastClickEl.time) < 400;
+    lastClickEl = { id: id, time: nowClick };
+    if (isDoubleClick) {
+      e.preventDefault();
+      if (el.type === "decor") selectElement(id, true);
+      else startInlineEdit(id);
+      return;
+    }
     e.preventDefault();
     var isHandle = !!(e.target.closest && e.target.closest(".resize-handle"));
     dragging = {
@@ -790,6 +804,8 @@
     if (!inlineEditing) return;
     var ed = inlineEditing;
     inlineEditing = null;
+    lastClickEl = { id: null, time: 0 };
+    lastLayerClick = { id: null, time: 0 };
     var el = findElement(ed.id);
     if (save && el && el.label !== ed.input.value) {
       el.label = ed.input.value;
@@ -1704,7 +1720,11 @@
     $("#canvasFrame").addEventListener("dblclick", function (e) {
       if (playerMode) return;
       var node = e.target.closest ? e.target.closest(".el") : null;
-      if (node && !node.classList.contains("is-ghost")) startInlineEdit(node.dataset.id);
+      if (node && !node.classList.contains("is-ghost")) { startInlineEdit(node.dataset.id); return; }
+      if (lastClickEl.id && Date.now() - lastClickEl.time < 700) {
+        var fbEl = findElement(lastClickEl.id);
+        if (fbEl && fbEl.type !== "decor") startInlineEdit(fbEl.id);
+      }
     });
     $("#canvasFrame").addEventListener("click", onCanvasClick);
     $("#canvasFrame").addEventListener("pointermove", onCanvasPointerMovePlayer);
@@ -1750,7 +1770,14 @@
         return;
       }
       var item = e.target.closest ? e.target.closest(".layer-item") : null;
-      if (item) selectElement(item.dataset.id);
+      if (item) {
+        var nowLayer = Date.now();
+        var layerId = item.dataset.id;
+        var isDoubleLayer = lastLayerClick.id === layerId && (nowLayer - lastLayerClick.time) < 400;
+        lastLayerClick = { id: layerId, time: nowLayer };
+        if (isDoubleLayer) startInlineEdit(layerId);
+        else selectElement(layerId);
+      }
     });
 
     $("#layersList").addEventListener("dblclick", function (e) {
