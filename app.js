@@ -1906,6 +1906,47 @@
 
   /* ---------------- Liste des calques ---------------- */
 
+  // Renommage inline d'un élément dans la liste des calques (double-clic sur son nom)
+  function startLayerRename(id) {
+    var el = findElement(id);
+    if (!el) return;
+    var item = document.querySelector('.layer-item[data-id="' + id + '"]');
+    if (!item) return;
+    var label = item.querySelector(".layer-name");
+    if (!label || item.querySelector(".layer-rename-input")) return;
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "layer-rename-input";
+    input.value = el.name || "";
+    input.placeholder = typeLabel(el.type);
+    input.spellcheck = false;
+    label.parentNode.replaceChild(input, label);
+    input.focus();
+    input.select();
+    var done = false;
+    function finish(save) {
+      if (done) return;
+      done = true;
+      if (save) {
+        var name = input.value.trim();
+        if (name && name !== el.name) {
+          el.name = name;
+          commit();
+        }
+      }
+      renderLayers();
+    }
+    input.addEventListener("keydown", function (e) {
+      e.stopPropagation();
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+    });
+    input.addEventListener("blur", function () { finish(true); });
+    ["pointerdown", "mousedown", "click", "dblclick"].forEach(function (ev) {
+      input.addEventListener(ev, function (e) { e.stopPropagation(); });
+    });
+  }
+
   function typeLabel(type) {
     if (type === "panel") return t("typePanel");
     if (type === "button") return t("typeButton");
@@ -2179,18 +2220,6 @@
     if (selectedIds.length > 1) {
       html += '<div class="prop-section multi-note"><p class="sub-note">' + t("multiSelected", { n: selectedIds.length }) + '</p></div>';
     }
-    html += '<div class="prop-section">';
-    html += '<span class="type-badge">' + esc(typeLabel(el.type)) + '</span>';
-    html += textField(t("nameField"), "name", el.name || "", t("namePh"));
-    html += sliderField(t("posXField"), "x", el.x, -5.5, 5.5, 0.05);
-    html += sliderField(t("posYField"), "y", el.y, -3.1, 3.1, 0.05);
-    if (el.type !== "text") {
-      html += sliderField(t("widthField"), "w", el.w, 0.1, 10, 0.05);
-      html += sliderField(t("heightField"), "h", el.h, 0.05, 6, 0.05);
-      html += sliderField(t("depthField"), "depth", el.depth, 0.02, 0.6, 0.01);
-    }
-    html += '</div>';
-
     if (el.type !== "text") {
       html += '<div class="prop-section"><h3>' + t("styleSection") + '</h3>';
       html += colorField(t("fillColorField"), "fill", el.fill);
@@ -3073,6 +3102,17 @@
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
 
+    // Double-clic sur le nom d'un calque = renommer l'élément (inline)
+    $("#layersList").addEventListener("dblclick", function (e) {
+      var nm = e.target.closest ? e.target.closest(".layer-name") : null;
+      if (!nm) return;
+      var item = nm.closest(".layer-item");
+      if (!item) return;
+      e.stopPropagation();
+      selectElement(item.dataset.id);
+      startLayerRename(item.dataset.id);
+    });
+
     // Liste des calques (délégation)
     $("#layersList").addEventListener("click", function (e) {
       if (suppressLayerClick) { suppressLayerClick = false; return; }
@@ -3097,12 +3137,13 @@
         var layerId = item.dataset.id;
         var isDoubleLayer = lastLayerClick.id === layerId && (nowLayer - lastLayerClick.time) < DOUBLE_CLICK_MS;
         lastLayerClick = { id: layerId, time: nowLayer };
-        if (isDoubleLayer && !e.shiftKey) startInlineEdit(layerId);
+        if (isDoubleLayer && !e.shiftKey && !(e.target.closest && e.target.closest(".layer-name"))) startInlineEdit(layerId);
         else selectElement(layerId, false, e.shiftKey);
       }
     });
 
     $("#layersList").addEventListener("dblclick", function (e) {
+      if (e.target.closest && e.target.closest(".layer-name")) return; // renommage inline (ci-dessus)
       var item = e.target.closest ? e.target.closest(".layer-item") : null;
       if (item) startInlineEdit(item.dataset.id);
     });
