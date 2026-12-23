@@ -201,7 +201,7 @@
       textLiftNoteHtml: "Dans Bloxd, les textes (nametags) flottent environ <strong>0,5 unité au-dessus</strong> de la position de leur mesh : sans correction, ils apparaissent trop haut sur leur bouton. Ce réglage place les meshes plus bas dans le code généré (valeur négative par défaut) pour que le texte final soit centré, comme dans l’aperçu. Augmente la valeur si tes textes restent trop hauts en jeu, diminue-la s’ils sont trop bas ; l’ajustement fin par élément reste possible avec « Décalage vertical du texte ».",
       worldNoteHtml: "Les éléments sont placés en coordonnées monde : <code>x = leur X</code>, <code>y = centre Y + leur Y</code>, autour de <code>Z ≈ plan</code>. L’aperçu est centré en (0, 0).",
       help1: "<strong>Glisser</strong> un élément pour le déplacer, coin bas-droit pour le redimensionner.",
-      help2: "<strong>Flèches</strong> du clavier : déplacer au pas (Maj = grand pas). <strong>Suppr</strong> : supprimer. <strong>Ctrl+D</strong> : dupliquer. <strong>Ctrl+S</strong> : enregistrer le projet.",
+      help2: "<strong>Flèches</strong> du clavier : déplacer au pas (Maj = grand pas). <strong>Suppr</strong> : supprimer. <strong>Ctrl+D</strong> : dupliquer. <strong>Ctrl+S</strong> : enregistrer le projet. <strong>Maj+molette</strong> : zoomer l'aperçu.",
       help3: "<strong>Clic droit</strong> sur un élément ou sur le canevas : petit menu avec les actions et leurs raccourcis.",
       help4: "Un bouton peut <strong>changer d'écran</strong>, <strong>démarrer la partie</strong> ou exécuter ton <strong>code custom</strong> (variable <code>p</code> = joueur).",
       help5: "<strong>Aperçu joueur</strong> (bouton en haut) : caméra dynamique qui suit ta souris, clics simulés et navigation entre écrans — plus le mode <strong>Démo auto</strong> qui teste ton parcours tout seul.",
@@ -389,7 +389,7 @@
       textLiftNoteHtml: "In Bloxd, texts (nametags) float about <strong>0.5 units above</strong> their mesh position: without correction they appear too high on their button. This setting places the meshes lower in the generated code (negative value by default) so the final text is centered, like in the preview. Increase the value if your texts stay too high in game, decrease it if too low; the fine per-element adjustment is still available via “Vertical text offset”.",
       worldNoteHtml: "Elements are placed in world coordinates: <code>x = their X</code>, <code>y = center Y + their Y</code>, around <code>Z ≈ plane</code>. The preview is centered at (0, 0).",
       help1: "<strong>Drag</strong> an element to move it; bottom-right corner resizes it.",
-      help2: "<strong>Arrow keys</strong>: nudge by step (Shift = big step). <strong>Del</strong>: delete. <strong>Ctrl+D</strong>: duplicate. <strong>Ctrl+S</strong>: save the project.",
+      help2: "<strong>Arrow keys</strong>: nudge by step (Shift = big step). <strong>Del</strong>: delete. <strong>Ctrl+D</strong>: duplicate. <strong>Ctrl+S</strong>: save the project. <strong>Shift+wheel</strong>: zoom the preview.",
       help3: "<strong>Right-click</strong> an element or the canvas: small menu with actions and their shortcuts.",
       help4: "A button can <strong>switch screen</strong>, <strong>start the game</strong> or run your <strong>custom code</strong> (<code>p</code> variable = player).",
       help5: "<strong>Player preview</strong> (top button): dynamic camera following your mouse, simulated clicks and screen navigation — plus the <strong>Auto demo</strong> mode that tests your flow by itself.",
@@ -2281,6 +2281,14 @@
     $("#zoomInBtn").addEventListener("click", function () { setZoom(zoom + 0.15); });
     $("#zoomOutBtn").addEventListener("click", function () { setZoom(zoom - 0.15); });
     $("#zoomFitBtn").addEventListener("click", function () { setZoom(1); });
+
+    // Maj + molette : zoomer / dézoomer l'aperçu (la molette seule continue de faire défiler)
+    $("#viewport").addEventListener("wheel", function (e) {
+      if (!e.shiftKey) return;
+      e.preventDefault();
+      var dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      setZoom(zoom * Math.exp(-dy * 0.0012));
+    }, { passive: false });
 
     // Onglets de droite
     $$(".right-tab").forEach(function (t) {
