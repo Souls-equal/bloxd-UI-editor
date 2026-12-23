@@ -381,6 +381,33 @@ function compiles(code, label) {
   assert(Math.abs(parseFloat(mw[1]) - 418.8) < 1, "PLAY w_px inattendu : " + mw[1]);
   const bz = /"z":\s*([0-9.]+)/.exec(code.split("bounds:")[1] || "");
   assert(bz && parseFloat(bz[1]) > 7.5, "bounds z hors plan : " + (bz && bz[1]));
+  // Ancres : décalées en -x monde depuis le centre de la boîte, même plan (z).
+  // L'ancien placement (rotation autour de l'œil) décalait les grandes boîtes.
+  const positions = [];
+  let nid = 5000;
+  const apiMock = {
+    attemptCreateMeshEntity: () => ++nid,
+    setPosition: (id, pos) => positions.push(Array.isArray(pos) ? pos.slice() : [pos]),
+    getEntitiesInRect: () => [],
+    deleteMeshEntity: () => {},
+    setTargetedPlayerSettingForEveryone: () => {},
+    getLobbyDbValue: () => null,
+    setLobbyDbValue: () => {},
+    deleteLobbyDbValue: () => {},
+    getPlayerIds: () => [],
+    setOtherEntitySetting: () => {},
+    setClientOption: () => {},
+    setVelocity: () => {},
+    getPlayerFacingInfo: () => null
+  };
+  const sb = { api: apiMock, console: console };
+  vm.createContext(sb);
+  vm.runInContext(code, sb);
+  assert(positions.length >= 40, "ancres Knight insuffisantes : " + positions.length);
+  // Bordure du panneau Knight : centre (-2.3, 9, 8), demi-largeur 3.5 + offset 0.6 ;
+  // ancre attendue x ≈ -6.4, z ≈ 8 (même plan, aucune rotation).
+  const panelAnchor = positions.find((pos) => Math.abs(pos[0] + 6.4) < 0.06 && Math.abs(pos[2] - 8) < 0.06);
+  assert(panelAnchor, "ancre du panneau Knight inattendue : " + JSON.stringify(positions.slice(0, 3)));
 }
 
 console.log("Tous les tests passent ✓");

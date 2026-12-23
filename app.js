@@ -1471,7 +1471,10 @@
       var node = nodes[i];
       var wx = num(node.dataset.px, 0);
       var wy = planeY + num(node.dataset.py, 0);
-      var wz = num(node.dataset.pz, num(settings.planeZ, 8));
+      // Mode boîtes texte : toutes les boîtes vivent sur le plan de l'UI
+      // (profondeur de référence unique) — projeter chaque élément à planeZ,
+      // sinon l'aperçu les décale radialement les uns par rapport aux autres.
+      var wz = settings.renderStyle === "textboxes" ? num(settings.planeZ, 8) : num(node.dataset.pz, num(settings.planeZ, 8));
       var v = vecSub([wx, wy, wz], cam);
       var cz = Math.max(0.2, vecDot(v, f));
       var projX = centerX + (vecDot(v, r) / cz) * focal;
