@@ -14,6 +14,542 @@
   var STORAGE_KEY = "bloxd-ui-editor-project-v1";
   var GRID_STEP = 0.25;
 
+  /* ---------------- Langue / Language ----------------
+     L'interface est en anglais par défaut ; le bouton EN•FR (en haut à
+     droite) bascule en français. Le choix est conservé (localStorage).
+     Les clés simples sont le texte français lui-même ; les chaînes avec
+     paramètres ou HTML utilisent des clés symboliques (les deux langues
+     sont alors définies explicitement ci-dessous). */
+
+  var LANG_KEY = "bloxd-ui-editor-lang";
+  var STRINGS = {
+    fr: {
+      docTitle: "Bloxd UI Editor — Crée tes menus Bloxd illimités",
+      docDesc: "Éditeur visuel pour créer des UIs custom en meshes sur Bloxd : écrans illimités, boutons, panneaux, textes — puis exporte le code prêt à coller.",
+      savedAt: "Enregistré à {time}",
+      unsaved: "Modifications…",
+      spawnHud: "spawn ≈ [{pos}] • HUD restauré",
+      gameViewLabel: "Vue jeu (simulation) — le menu est masqué",
+      playerScreenOf: "Joueur — écran « {name} »",
+      startedClicks: "Partie démarrée • {n} clic(s)",
+      screenClicks: "Écran : {name} • {n} clic(s)",
+      gameModeHint: "Mode jeu : clique « Revenir au menu » pour rouvrir l’UI",
+      playerModeHint: "Mode joueur : clique les boutons pour tester ta navigation",
+      frameLabel: "Écran « {name} » • plan UI {w} × {h} • Y ≈ {y} • Z ≈ {z}{vis}",
+      visBloxd: " • visible Bloxd ≈ {w} × {h} u",
+      unitsSuffix: " unités",
+      linesSuffix: " lignes",
+      noSelection: "Aucun élément sélectionné — clique un élément pour le modifier",
+      emptyCustom: "Action custom vide pour « {label} ».",
+      execCustom: "Exécution du code custom de « {label} »…",
+      screenNotFound: "Écran de destination introuvable (id {id}).",
+      screenShown: "Écran affiché : « {name} ».",
+      emptyScreenWarn: "Attention : cet écran est vide.",
+      gameStartLog: "Démarrage de la partie — téléport au spawn [{spawn}], HUD physique inventaire restaurés.",
+      clickGoto: "Clic « {label} » → écran « {name} ».",
+      clickStart: "Clic « {label} » → démarrage de la partie.",
+      clickNone: "Clic « {label} » → aucune action (juste décoratif).",
+      autoStoppedManual: "Démo auto arrêtée — clic manuel.",
+      simRestarted: "Simulation recommencée — écran d’accueil : « {name} ».",
+      editMode: "Mode édition",
+      playerModeLabel: "Aperçu joueur",
+      playerStartedLog: "Aperçu joueur démarré — tu arrives sur l’écran d’accueil « {name} ».",
+      playerStartedHint: "Clique les boutons (leur zone élargie est prise en compte) et bouge ta souris : la caméra suit ton curseur. Les actions personnalisées s’exécutent avec un faux api qui écrit dans cette console.",
+      homeNoButton: "Attention : l’écran d’accueil ne contient aucun bouton.",
+      autoBtnOn: "⏸ Démo auto",
+      autoBtnOff: "▶ Démo auto",
+      autoStarted: "Démo auto démarrée — je clique les boutons pour tester ton parcours.",
+      autoStopped: "Démo auto arrêtée.",
+      autoNoScreen: "Démo auto : aucun autre écran à montrer.",
+      editText: "Éditer le texte",
+      doubleClick: "Double-clic",
+      duplicate: "Dupliquer",
+      bringFront: "Premier plan",
+      sendBack: "Arrière-plan",
+      showInPreview: "Afficher dans l’aperçu",
+      hideInPreview: "Masquer dans l’aperçu",
+      delete: "Supprimer",
+      addHere: "Ajouter ici",
+      decorBar: "Barre décorative",
+      saveProject: "Enregistrer le projet",
+      projectSaved: "Projet enregistré ✓ (Ctrl+S)",
+      undoLbl: "Annuler",
+      redoLbl: "Rétablir",
+      stopAutoDemo: "Arrêter la démo auto",
+      startAutoDemo: "Démarrer la démo auto",
+      quitPreview: "Quitter l’aperçu",
+      restartLbl: "Recommencer",
+      homeSuffix: " (écran d'accueil)",
+      typePanel: "Panneau",
+      typeButton: "Bouton",
+      typeText: "Texte",
+      typeDecor: "Barre décor",
+      elementLbl: "Élément",
+      layersEmptyHtml: "Aucun élément sur cet écran.<br>Ajoute un panneau pour commencer.",
+      hiddenPreviewSuffix: " • masqué (aperçu)",
+      deletedScreenLbl: "(écran supprimé)",
+      startGameSummary: "démarrer la partie",
+      customCodeSummary: "code custom",
+      noActionSummary: "sans action",
+      copySuffix: " copie",
+      elementAdded: "{type} ajouté — glisse-le à sa place",
+      elementDuplicated: "Élément dupliqué",
+      newScreenName: "Nouvel écran",
+      elTitleName: "Titre",
+      elBackName: "Retour",
+      elBackLabel: "RETOUR",
+      screenCreated: "Écran « {name} » créé",
+      screenDuplicated: "Écran dupliqué : {name}",
+      keepScreen: "Impossible : il faut garder au moins un écran.",
+      deleteScreenConfirm: "Supprimer l’écran « {name} » et tous ses éléments ?",
+      screenDeleted: "Écran supprimé",
+      knightTemplatesToast: "Templates Knight Fall ajoutés (style boîtes texte activé)",
+      knightAddedToast: "Menu Knight Fall ajouté (style boîtes texte activé)",
+      screenAddedToast: "Écran ajouté au projet",
+      screensCount: "{n} écran(s)",
+      elementsCount: "{n} élément(s)",
+      checkTitle: "Points à vérifier avant de jouer :",
+      codeCopied: "Code copié — colle-le dans ton bloc Bloxd !",
+      copyFailed: "Copie impossible : sélectionne le code et copie-le manuellement.",
+      projectImported: "Projet importé : {name}",
+      invalidFile: "Fichier invalide : ce n’est pas un projet Bloxd UI Editor.",
+      jsonDownloaded: "Projet téléchargé en JSON (pense à le garder !)",
+      jsDownloaded: "Fichier .js téléchargé",
+      homeUpdated: "Écran d’accueil mis à jour",
+      recreateConfirm: "Recréer le menu exemple ? Ton projet actuel sera remplacé (exporte-le en JSON avant si besoin).",
+      exampleLoaded: "Menu exemple chargé — PLAY démarre la partie, CREDITS ouvre l’écran de crédits",
+      newProjectConfirm: "Créer un nouveau projet vide ? Ton projet actuel sera remplacé.",
+      newProjectReady: "Nouveau projet prêt",
+      codeDownloaded: "Code téléchargé ✓ (Ctrl+S)",
+      quitPreviewToDup: "Quitte l’aperçu joueur pour dupliquer (Ctrl+D)",
+      selectToDup: "Sélectionne un élément pour le dupliquer (Ctrl+D)",
+      shortcutDelete: "Suppr",
+      escShortcut: "Échap",
+      nothingSelectedHtml: "<strong>Rien de sélectionné</strong>Clique un élément sur l’aperçu (ou dans la liste de gauche) pour modifier ses propriétés ici.<br><br>Astuce : onglet <strong>Projet</strong> pour la caméra et les positions.",
+      nameField: "Nom (sert dans le code généré)",
+      namePh: "Nom de l’élément",
+      posXField: "Position X",
+      posYField: "Position Y",
+      widthField: "Largeur",
+      heightField: "Hauteur",
+      depthField: "Profondeur (épaisseur)",
+      styleSection: "Style",
+      fillColorField: "Couleur de remplissage",
+      borderDecorField: "Bordure décorative",
+      borderColorField: "Couleur de bordure",
+      borderSizeField: "Épaisseur de bordure",
+      emissiveField: "Émissif (0 = éteint, 1 = très lumineux)",
+      emissiveNoteHtml: "Le rendu exact dans Bloxd = <strong>diffuseColor</strong> + <strong>emissiveColor</strong> calculés à partir de ces couleurs.",
+      textSectionLbl: "Texte",
+      textContentField: "Contenu du texte",
+      labelField: "Libellé affiché",
+      textPh: "Ton texte…",
+      buttonPh: "Texte du bouton…",
+      fontSizeField: "Taille de police (px du nametag)",
+      textColorField: "Couleur du texte",
+      labelOffsetField: "Décalage vertical du texte",
+      actionSection: "Action au clic",
+      whatOnClick: "Que se passe-t-il au clic ?",
+      actNone: "Aucune (simple décor interactif)",
+      actGoto: "Aller vers un écran…",
+      actStart: "Démarrer la partie (ferme le menu)",
+      actCustom: "Exécuter mon code personnalisé…",
+      targetScreenField: "Écran de destination",
+      customCodeFieldHtml: "Code exécuté au clic (variable <code>p</code> = joueur)",
+      customPlaceholder: 'api.log("Bouton cliqué !")',
+      customNoteHtml: "Ce snippet est injecté tel quel dans la fonction <code>activateAction</code> du code généré.",
+      clickPadField: "Zone de clic élargie (marge en unités)",
+      clickPadNoteHtml: "Astuce reprise de ton menu d’origine : une zone plus grande que le visuel rend le clic tolérant, même si le joueur vise à côté du bouton.",
+      organizeSection: "Organisation",
+      hideEditorField: "Masquer dans l’aperçu uniquement",
+      editorHiddenNoteHtml: "L’élément reste présent dans le code généré : ce réglage ne sert qu’à travailler dans l’éditeur.",
+      frontBtn: "↑ Premier plan",
+      backBtn: "↓ Arrière-plan",
+      duplicateBtn: "⧉ Dupliquer",
+      deleteBtn: "Supprimer",
+      currentScreenSection: "Écran courant",
+      screenNameField: "Nom de l’écran",
+      onScreenInfoHome: "C’est l’écran affiché à l’arrivée du joueur.",
+      onScreenInfoNotHome: "Le joueur arrive sur l’écran d’accueil (★).",
+      elementsOnScreen: "{n} élément(s) sur cet écran. {info}",
+      setHomeBtn: "★ Écran d’accueil",
+      duplicateScreenBtn: "⧉ Dupliquer l’écran",
+      deleteScreenBtn: "Supprimer cet écran",
+      screenButtonsSection: "Boutons de cet écran",
+      noButtonsNoteHtml: "Aucun bouton sur cet écran. Ajoute un bouton depuis la colonne de gauche, puis choisis son action dans ses propriétés.",
+      projectSection: "Projet",
+      projectNameField: "Nom du projet",
+      homeScreenField: "Écran d’accueil (à la connexion)",
+      renderStyleField: "Style de rendu du code généré",
+      renderBoxesOpt: "Boîtes 3D (meshes Box portés par carriers)",
+      renderTextboxesOpt: "Boîtes texte (multilineTextBox, style Knight Fall)",
+      renderStyleNoteHtml: "Le style « Boîtes texte » dessine chaque panneau/bouton avec un <code>multilineTextBox</code> sur une ancre invisible : aucun mesh Box (1 ancre minuscule par boîte). La correction verticale des textes ci-dessous ne concerne que le style Boîtes 3D (nametags).",
+      settingsNoteHtml: "Ces réglages correspondent aux valeurs Bloxd de ton menu d’origine : caméra fixe, joueur figé devant l’UI, puis téléporté au lancement.",
+      cameraSection: "Caméra & positions",
+      cameraPosField: "Caméra (position)",
+      lookAtField: "Caméra (point visé)",
+      playerPosField: "Joueur pendant le menu",
+      spawnPosField: "Joueur au lancement",
+      uiPlaneSection: "Plan de l’UI",
+      planeYField: "Centre Y du plan",
+      planeZField: "Profondeur Z du plan",
+      fovField: "Champ de vision (FOV)",
+      blendField: "Transition caméra (ms)",
+      hideHudField: "Masquer le HUD pendant le menu",
+      textLiftField: "Correction verticale des textes (unités, à 38 px)",
+      textLiftNoteHtml: "Dans Bloxd, les textes (nametags) flottent environ <strong>0,5 unité au-dessus</strong> de la position de leur mesh : sans correction, ils apparaissent trop haut sur leur bouton. Ce réglage place les meshes plus bas dans le code généré (valeur négative par défaut) pour que le texte final soit centré, comme dans l’aperçu. Augmente la valeur si tes textes restent trop hauts en jeu, diminue-la s’ils sont trop bas ; l’ajustement fin par élément reste possible avec « Décalage vertical du texte ».",
+      worldNoteHtml: "Les éléments sont placés en coordonnées monde : <code>x = leur X</code>, <code>y = centre Y + leur Y</code>, autour de <code>Z ≈ plan</code>. L’aperçu est centré en (0, 0).",
+      help1: "<strong>Glisser</strong> un élément pour le déplacer, coin bas-droit pour le redimensionner.",
+      help2: "<strong>Flèches</strong> du clavier : déplacer au pas (Maj = grand pas). <strong>Suppr</strong> : supprimer. <strong>Ctrl+D</strong> : dupliquer. <strong>Ctrl+S</strong> : enregistrer le projet.",
+      help3: "<strong>Clic droit</strong> sur un élément ou sur le canevas : petit menu avec les actions et leurs raccourcis.",
+      help4: "Un bouton peut <strong>changer d'écran</strong>, <strong>démarrer la partie</strong> ou exécuter ton <strong>code custom</strong> (variable <code>p</code> = joueur).",
+      help5: "<strong>Aperçu joueur</strong> (bouton en haut) : caméra dynamique qui suit ta souris, clics simulés et navigation entre écrans — plus le mode <strong>Démo auto</strong> qui teste ton parcours tout seul.",
+      help6: "<strong>Double-clic</strong> sur un bouton ou un texte pour éditer son libellé directement sur l'élément (Entrée pour valider, Échap pour annuler) — sans passer par les propriétés. Poignées de redimensionnement aux coins haut-gauche et bas-droit.",
+      help7: "Le code généré utilise exactement les mêmes APIs que ton menu d'origine — colle-le dans un bloc <code>//s</code>.",
+      steps2Html: "2. Ouvre ton monde Bloxd, ajoute un bloc Code et colle-le (préfixe <code>//s</code> si ton bloc l'attend).",
+      steps3Html: "3. Les boutons « code custom » contiennent ton snippet : cherche « Code personnalisé » dans le fichier.",
+      playerLogHeadHtml: "Actions testées, transitions d’écran et appels du code personnalisé (<code>api.log()</code>…)"
+    },
+    en: {
+      docTitle: "Bloxd UI Editor — Create your unlimited Bloxd menus",
+      docDesc: "Visual editor to build custom mesh UIs for Bloxd: unlimited screens, buttons, panels, texts — then export ready-to-paste code.",
+      savedAt: "Saved at {time}",
+      unsaved: "Unsaved changes…",
+      spawnHud: "spawn ≈ [{pos}] • HUD restored",
+      gameViewLabel: "Game view (simulation) — menu hidden",
+      playerScreenOf: "Player — screen “{name}”",
+      startedClicks: "Game started • {n} click(s)",
+      screenClicks: "Screen: {name} • {n} click(s)",
+      gameModeHint: "Game mode: click “Back to menu” to reopen the UI",
+      playerModeHint: "Player mode: click the buttons to test your navigation",
+      frameLabel: "Screen “{name}” • UI plane {w} × {h} • Y ≈ {y} • Z ≈ {z}{vis}",
+      visBloxd: " • Bloxd-visible ≈ {w} × {h} u",
+      unitsSuffix: " units",
+      linesSuffix: " lines",
+      noSelection: "No element selected — click an element to edit it",
+      emptyCustom: "Empty custom action for “{label}”.",
+      execCustom: "Running custom code of “{label}”…",
+      screenNotFound: "Target screen not found (id {id}).",
+      screenShown: "Screen shown: “{name}”.",
+      emptyScreenWarn: "Warning: this screen is empty.",
+      gameStartLog: "Game start — teleport to spawn [{spawn}], HUD, physics and inventory restored.",
+      clickGoto: "Click “{label}” → screen “{name}”.",
+      clickStart: "Click “{label}” → game start.",
+      clickNone: "Click “{label}” → no action (decorative only).",
+      autoStoppedManual: "Auto demo stopped — manual click.",
+      simRestarted: "Simulation restarted — home screen: “{name}”.",
+      editMode: "Edit mode",
+      playerModeLabel: "Player preview",
+      playerStartedLog: "Player preview started — you land on the home screen “{name}”.",
+      playerStartedHint: "Click the buttons (their enlarged hit area counts) and move your mouse: the camera follows your cursor. Custom actions run with a fake api that writes to this console.",
+      homeNoButton: "Warning: the home screen has no button.",
+      autoBtnOn: "⏸ Auto demo",
+      autoBtnOff: "▶ Auto demo",
+      autoStarted: "Auto demo started — clicking the buttons to test your flow.",
+      autoStopped: "Auto demo stopped.",
+      autoNoScreen: "Auto demo: no other screen to show.",
+      editText: "Edit text",
+      doubleClick: "Double-click",
+      duplicate: "Duplicate",
+      bringFront: "Bring to front",
+      sendBack: "Send to back",
+      showInPreview: "Show in preview",
+      hideInPreview: "Hide in preview",
+      delete: "Delete",
+      addHere: "Add here",
+      decorBar: "Decor bar",
+      saveProject: "Save project",
+      projectSaved: "Project saved ✓ (Ctrl+S)",
+      undoLbl: "Undo",
+      redoLbl: "Redo",
+      stopAutoDemo: "Stop auto demo",
+      startAutoDemo: "Start auto demo",
+      quitPreview: "Quit preview",
+      restartLbl: "Restart",
+      homeSuffix: " (home screen)",
+      typePanel: "Panel",
+      typeButton: "Button",
+      typeText: "Text",
+      typeDecor: "Decor bar",
+      elementLbl: "Element",
+      layersEmptyHtml: "No element on this screen.<br>Add a panel to get started.",
+      hiddenPreviewSuffix: " • hidden (preview)",
+      deletedScreenLbl: "(deleted screen)",
+      startGameSummary: "start the game",
+      customCodeSummary: "custom code",
+      noActionSummary: "no action",
+      copySuffix: " copy",
+      elementAdded: "{type} added — drag it into place",
+      elementDuplicated: "Element duplicated",
+      newScreenName: "New screen",
+      elTitleName: "Title",
+      elBackName: "Back",
+      elBackLabel: "BACK",
+      screenCreated: "Screen “{name}” created",
+      screenDuplicated: "Screen duplicated: {name}",
+      keepScreen: "Cannot: at least one screen must remain.",
+      deleteScreenConfirm: "Delete screen “{name}” and all its elements?",
+      screenDeleted: "Screen deleted",
+      knightTemplatesToast: "Knight Fall templates added (text box style enabled)",
+      knightAddedToast: "Knight Fall menu added (text box style enabled)",
+      screenAddedToast: "Screen added to the project",
+      screensCount: "{n} screen(s)",
+      elementsCount: "{n} element(s)",
+      checkTitle: "Things to check before playing:",
+      codeCopied: "Code copied — paste it into your Bloxd block!",
+      copyFailed: "Copy failed: select the code and copy it manually.",
+      projectImported: "Project imported: {name}",
+      invalidFile: "Invalid file: this is not a Bloxd UI Editor project.",
+      jsonDownloaded: "Project downloaded as JSON (keep it safe!)",
+      jsDownloaded: ".js file downloaded",
+      homeUpdated: "Home screen updated",
+      recreateConfirm: "Recreate the example menu? Your current project will be replaced (export it as JSON first if needed).",
+      exampleLoaded: "Example menu loaded — PLAY starts the game, CREDITS opens the credits screen",
+      newProjectConfirm: "Create a new empty project? Your current project will be replaced.",
+      newProjectReady: "New project ready",
+      codeDownloaded: "Code downloaded ✓ (Ctrl+S)",
+      quitPreviewToDup: "Exit the player preview to duplicate (Ctrl+D)",
+      selectToDup: "Select an element to duplicate it (Ctrl+D)",
+      shortcutDelete: "Del",
+      escShortcut: "Esc",
+      nothingSelectedHtml: "<strong>Nothing selected</strong>Click an element on the preview (or in the left list) to edit its properties here.<br><br>Tip: the <strong>Project</strong> tab has the camera and positions.",
+      nameField: "Name (used in the generated code)",
+      namePh: "Element name",
+      posXField: "Position X",
+      posYField: "Position Y",
+      widthField: "Width",
+      heightField: "Height",
+      depthField: "Depth (thickness)",
+      styleSection: "Style",
+      fillColorField: "Fill color",
+      borderDecorField: "Decorative border",
+      borderColorField: "Border color",
+      borderSizeField: "Border thickness",
+      emissiveField: "Emissive (0 = off, 1 = very bright)",
+      emissiveNoteHtml: "The exact render in Bloxd = <strong>diffuseColor</strong> + <strong>emissiveColor</strong> computed from these colors.",
+      textSectionLbl: "Text",
+      textContentField: "Text content",
+      labelField: "Displayed label",
+      textPh: "Your text…",
+      buttonPh: "Button text…",
+      fontSizeField: "Font size (nametag px)",
+      textColorField: "Text color",
+      labelOffsetField: "Vertical text offset",
+      actionSection: "Click action",
+      whatOnClick: "What happens on click?",
+      actNone: "None (plain interactive decor)",
+      actGoto: "Go to a screen…",
+      actStart: "Start the game (closes the menu)",
+      actCustom: "Run my custom code…",
+      targetScreenField: "Target screen",
+      customCodeFieldHtml: "Code run on click (<code>p</code> variable = player)",
+      customPlaceholder: 'api.log("Button clicked!")',
+      customNoteHtml: "This snippet is injected as-is into the <code>activateAction</code> function of the generated code.",
+      clickPadField: "Enlarged click area (margin in units)",
+      clickPadNoteHtml: "Trick from your original menu: an area bigger than the visual makes clicks forgiving, even if the player aims next to the button.",
+      organizeSection: "Organization",
+      hideEditorField: "Hide in preview only",
+      editorHiddenNoteHtml: "The element still appears in the generated code: this setting only affects the editor.",
+      frontBtn: "↑ Bring to front",
+      backBtn: "↓ Send to back",
+      duplicateBtn: "⧉ Duplicate",
+      deleteBtn: "Delete",
+      currentScreenSection: "Current screen",
+      screenNameField: "Screen name",
+      onScreenInfoHome: "This is the screen shown when the player arrives.",
+      onScreenInfoNotHome: "The player lands on the home screen (★).",
+      elementsOnScreen: "{n} element(s) on this screen. {info}",
+      setHomeBtn: "★ Home screen",
+      duplicateScreenBtn: "⧉ Duplicate screen",
+      deleteScreenBtn: "Delete this screen",
+      screenButtonsSection: "Buttons of this screen",
+      noButtonsNoteHtml: "No button on this screen. Add a button from the left column, then choose its action in its properties.",
+      projectSection: "Project",
+      projectNameField: "Project name",
+      homeScreenField: "Home screen (on join)",
+      renderStyleField: "Generated code render style",
+      renderBoxesOpt: "3D boxes (Box meshes on carriers)",
+      renderTextboxesOpt: "Text boxes (multilineTextBox, Knight Fall style)",
+      renderStyleNoteHtml: "The “Text boxes” style draws each panel/button with a <code>multilineTextBox</code> on an invisible anchor: no Box mesh (1 tiny anchor per box). The vertical text correction below only applies to the 3D boxes style (nametags).",
+      settingsNoteHtml: "These settings match your original menu’s Bloxd values: fixed camera, player frozen in front of the UI, then teleported at start.",
+      cameraSection: "Camera & positions",
+      cameraPosField: "Camera (position)",
+      lookAtField: "Camera (look-at point)",
+      playerPosField: "Player during the menu",
+      spawnPosField: "Player at game start",
+      uiPlaneSection: "UI plane",
+      planeYField: "Plane center Y",
+      planeZField: "Plane Z depth",
+      fovField: "Field of view (FOV)",
+      blendField: "Camera transition (ms)",
+      hideHudField: "Hide HUD during the menu",
+      textLiftField: "Vertical text correction (units, at 38 px)",
+      textLiftNoteHtml: "In Bloxd, texts (nametags) float about <strong>0.5 units above</strong> their mesh position: without correction they appear too high on their button. This setting places the meshes lower in the generated code (negative value by default) so the final text is centered, like in the preview. Increase the value if your texts stay too high in game, decrease it if too low; the fine per-element adjustment is still available via “Vertical text offset”.",
+      worldNoteHtml: "Elements are placed in world coordinates: <code>x = their X</code>, <code>y = center Y + their Y</code>, around <code>Z ≈ plane</code>. The preview is centered at (0, 0).",
+      help1: "<strong>Drag</strong> an element to move it; bottom-right corner resizes it.",
+      help2: "<strong>Arrow keys</strong>: nudge by step (Shift = big step). <strong>Del</strong>: delete. <strong>Ctrl+D</strong>: duplicate. <strong>Ctrl+S</strong>: save the project.",
+      help3: "<strong>Right-click</strong> an element or the canvas: small menu with actions and their shortcuts.",
+      help4: "A button can <strong>switch screen</strong>, <strong>start the game</strong> or run your <strong>custom code</strong> (<code>p</code> variable = player).",
+      help5: "<strong>Player preview</strong> (top button): dynamic camera following your mouse, simulated clicks and screen navigation — plus the <strong>Auto demo</strong> mode that tests your flow by itself.",
+      help6: "<strong>Double-click</strong> a button or text to edit its label directly on the element (Enter to confirm, Esc to cancel) — no need to go through the properties. Resize handles at top-left and bottom-right corners.",
+      help7: "The generated code uses exactly the same APIs as your original menu — paste it into a <code>//s</code> block.",
+      steps2Html: "2. Open your Bloxd world, add a Code block and paste it (prefix <code>//s</code> if your block expects it).",
+      steps3Html: "3. “Custom code” buttons contain your snippet: search for “Custom code” in the file.",
+      playerLogHeadHtml: "Tested actions, screen transitions and custom code calls (<code>api.log()</code>…)",
+      "Menus custom illimités, sans coder la structure": "Unlimited custom menus, no need to code the structure",
+      "Enregistré": "Saved",
+      "Sauvegarde automatique dans ton navigateur": "Autosave in your browser",
+      "Annuler (Ctrl+Z)": "Undo (Ctrl+Z)",
+      "Rétablir (Ctrl+Y)": "Redo (Ctrl+Y)",
+      "Annuler": "Undo",
+      "Rétablir": "Redo",
+      "Importer un projet .json sauvegardé": "Import a saved .json project",
+      "Importer": "Import",
+      "Télécharger le projet au format JSON": "Download the project as JSON",
+      "Projet JSON": "Project JSON",
+      "Voir et copier le code Bloxd généré": "View and copy the generated Bloxd code",
+      "Voir le code": "View code",
+      "Écrans du menu": "Menu screens",
+      "Écran": "Screen",
+      "Simuler le joueur : clique les boutons pour naviguer entre les écrans, tester les actions et voir les api.log() dans la console": "Simulate the player: click the buttons to navigate between screens, test the actions and see api.log() calls in the console",
+      "Magnétisme sur la grille pendant les déplacements": "Snap to grid while moving elements",
+      "Grille magnétique": "Snap to grid",
+      "Afficher les éléments des autres écrans en semi-transparence": "Show other screens' elements semi-transparent",
+      "Fantôme des autres écrans": "Ghost other screens",
+      "Zoom de l'aperçu": "Preview zoom",
+      "Zoomer moins": "Zoom out",
+      "Niveau de zoom": "Zoom level",
+      "Zoomer plus": "Zoom in",
+      "Ajuster": "Fit",
+      "Ajouter un élément": "Add an element",
+      "Panneau": "Panel",
+      "Fond de fenêtre, carte…": "Window background, card…",
+      "JOUER": "PLAY",
+      "Bouton": "Button",
+      "Cliquer = action": "Click = action",
+      "Texte": "Text",
+      "Titre, description…": "Title, description…",
+      "Barre décor": "Decor bar",
+      "Accent coloré fin": "Thin colored accent",
+      "Éléments de l'écran": "Screen elements",
+      "Le haut de la liste est au premier plan. Réordonne avec les flèches.": "The top of the list is in front. Reorder with the arrows.",
+      "Templates": "Templates",
+      "Menu exemple": "Example menu",
+      "PLAY / CREDITS recréés depuis ton code": "PLAY / CREDITS recreated from your code",
+      "Recréer": "Recreate",
+      "Boutique": "Shop",
+      "Articles + boutons Acheter (code custom)": "Items + Buy buttons (custom code)",
+      "Paramètres": "Settings",
+      "Musique, qualité, volume réglables": "Adjustable music, quality, volume",
+      "Pause": "Pause",
+      "Reprendre / retour au menu": "Resume / back to menu",
+      "Style boîtes texte (multilineTextBox, zéro mesh Box)": "Text box style (multilineTextBox, zero Box meshes)",
+      "Nouveau projet vide": "New empty project",
+      "Aide rapide": "Quick help",
+      "+ Écran": "+ Screen",
+      "+ Écrans": "+ Screens",
+      "Aperçu joueur": "Player preview",
+      "Écran : —": "Screen: —",
+      "Bouge la souris : la caméra suit ton curseur • Échap pour quitter": "Move your mouse: the camera follows your cursor • Esc to quit",
+      "Recommencer": "Restart",
+      "Quitter l’aperçu": "Exit preview",
+      "Mode jeu": "Game mode",
+      "Partie démarrée": "Game started",
+      "Revenir au menu": "Back to menu",
+      "Écran vide": "Empty screen",
+      "Ajoute un panneau ou un bouton depuis la colonne de gauche.": "Add a panel or a button from the left column.",
+      "Console joueur": "Player console",
+      "Effacer": "Clear",
+      "Repère : centre de l'écran = (0, 0)": "Reference: screen center = (0, 0)",
+      "Élément": "Element",
+      "Projet": "Project",
+      "Code Bloxd généré": "Generated Bloxd code",
+      "Fermer": "Close",
+      "Copier le code": "Copy code",
+      "Télécharger .js": "Download .js",
+      "Comment l'utiliser ?": "How to use it?",
+      "1. Copie le code bouton ci-dessus.": "1. Copy the code with the button above.",
+      "Nom du projet": "Project name",
+      "Menu contextuel": "Context menu",
+      "Démo automatique : l’aperçu clique les boutons tout seul pour tester ton parcours complet": "Auto demo: the preview clicks the buttons by itself to test your whole flow",
+      "Recommencer la simulation depuis l’écran d’accueil": "Restart the simulation from the home screen",
+      "Simulation navigateur : en jeu, le joueur serait téléporté ici avec le HUD et l’inventaire restaurés, et le menu masqué.": "Browser simulation: in game, the player would be teleported here with HUD and inventory restored, and the menu hidden."
+    }
+  };
+
+  var lang = (function () {
+    try {
+      var s = localStorage.getItem(LANG_KEY);
+      return s === "fr" || s === "en" ? s : "en"; // Anglais par défaut / English by default
+    } catch (e) { return "en"; }
+  })();
+
+  function t(key, params) {
+    var tbl = STRINGS[lang] || STRINGS.en;
+    var s = tbl[key] != null ? tbl[key] : (STRINGS.fr[key] != null ? STRINGS.fr[key] : key);
+    if (params) {
+      s = String(s).replace(/\{(\w+)\}/g, function (m, k) { return params[k] != null ? params[k] : m; });
+    }
+    return s;
+  }
+
+  function refreshPlayerAutoBtn() {
+    var b = $("#playerAutoBtn");
+    if (b) b.textContent = playerAuto ? t("autoBtnOn") : t("autoBtnOff");
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.title = t("docTitle");
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute("content", t("docDesc"));
+    $$("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (el.childNodes.length === 1 && el.firstChild.nodeType === 3) {
+        el.textContent = t(key);
+      } else if (el.childNodes.length === 1 && el.firstChild.tagName === "SPAN" &&
+                 el.firstChild.childNodes.length === 1 && el.firstChild.firstChild.nodeType === 3) {
+        el.firstChild.textContent = t(key);
+      }
+    });
+    $$("[data-i18n-html]").forEach(function (el) {
+      el.innerHTML = t(el.getAttribute("data-i18n-html"));
+    });
+    $$("[data-i18n-title]").forEach(function (el) {
+      el.title = t(el.getAttribute("data-i18n-title"));
+    });
+    $$("[data-i18n-aria]").forEach(function (el) {
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+    var lt = $("#langToggle");
+    if (lt) lt.setAttribute("aria-pressed", lang === "fr" ? "true" : "false");
+    $$(".lang-opt").forEach(function (el) {
+      el.classList.toggle("is-on", el.dataset.langOpt === lang);
+    });
+    var ss = $("#saveState");
+    if (ss) {
+      var txt = (ss.textContent || "").trim();
+      var m = /(\d{2}:\d{2})/.exec(txt);
+      if (m) ss.textContent = t("savedAt", { time: m[1] });
+      else if (/Modifications|Unsaved/.test(txt)) ss.textContent = t("unsaved");
+      else if (txt === "Enregistré" || txt === "Saved") ss.textContent = t("Enregistré");
+    }
+    var pml = $("#playerModeLabel");
+    if (pml) pml.textContent = playerMode ? t("editMode") : t("playerModeLabel");
+    refreshPlayerAutoBtn();
+    if (isCodeOpen()) renderCode();
+    renderScreenTabs();
+    renderLayers();
+    renderPreview();
+    renderProps();
+  }
+
+  function setLang(next) {
+    lang = next === "fr" ? "fr" : "en";
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    applyLang();
+  }
+
   function $(sel) { return document.querySelector(sel); }
   function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   function esc(v) {
@@ -36,7 +572,7 @@
         if (parsed) return parsed;
       }
     } catch (e) { /* stockage indisponible : on repart du preset */ }
-    return presets.createDefaultProject();
+    return presets.createDefaultProject(lang);
   }
 
   var project = loadProject();
@@ -108,11 +644,11 @@
     var el = $("#saveState");
     var d = new Date();
     var hh = ("0" + d.getHours()).slice(-2), mm = ("0" + d.getMinutes()).slice(-2);
-    el.textContent = "Enregistré à " + hh + ":" + mm;
+    el.textContent = t("savedAt", { time: hh + ":" + mm });
     el.classList.remove("is-dirty");
   }
   function saveSoon() {
-    $("#saveState").textContent = "Modifications…";
+    $("#saveState").textContent = t("unsaved");
     $("#saveState").classList.add("is-dirty");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 350);
@@ -316,20 +852,20 @@
       gameView.hidden = !showGame;
       if (showGame) {
         $("#playerSpawnInfo").textContent =
-          "spawn ≈ [" + (settings.spawnPos || []).join(", ") + "] • HUD restauré";
+          t("spawnHud", { pos: (settings.spawnPos || []).join(", ") });
       }
       $("#frameLabel").textContent = playerStarted
-        ? "Vue jeu (simulation) — le menu est masqué"
-        : "Joueur — écran « " + scr.name + " »";
+        ? t("gameViewLabel")
+        : t("playerScreenOf", { name: scr.name });
       var pState = $("#playerState");
       if (pState) {
         pState.textContent = playerStarted
-          ? "Partie démarrée • " + playerClicks + " clic(s)"
-          : "Écran : " + scr.name + " • " + playerClicks + " clic(s)";
+          ? t("startedClicks", { n: playerClicks })
+          : t("screenClicks", { name: scr.name, n: playerClicks });
       }
       $("#selectionInfo").textContent = playerStarted
-        ? "Mode jeu : clique « Revenir au menu » pour rouvrir l’UI"
-        : "Mode joueur : clique les boutons pour tester ta navigation";
+        ? t("gameModeHint")
+        : t("playerModeHint");
     } else {
       gameView.hidden = true;
       if (ghostEnabled) {
@@ -346,17 +882,18 @@
       });
       $("#emptyHint").hidden = !!(scr && scr.elements.length);
       var visArea = codegen.visibleArea ? codegen.visibleArea(project) : null;
-      $("#frameLabel").textContent =
-        "Écran « " + scr.name + " » • plan UI " + VIEW_W + " × " + VIEW_H +
-        " • Y ≈ " + num(settings.planeY, 9) + " • Z ≈ " + num(settings.planeZ, 8) +
-          (visArea ? " • visible Bloxd ≈ " + visArea.width.toFixed(1) + " × " + visArea.height.toFixed(1) + " u" : "");
+      $("#frameLabel").textContent = t("frameLabel", {
+        name: scr.name, w: VIEW_W, h: VIEW_H,
+        y: num(settings.planeY, 9), z: num(settings.planeZ, 8),
+        vis: visArea ? t("visBloxd", { w: visArea.width.toFixed(1), h: visArea.height.toFixed(1) }) : ""
+      });
       var sel = selectedElement();
       if (sel) {
         $("#selectionInfo").textContent =
           sel.name + " — x " + round3(sel.x) + ", y " + round3(sel.y) +
-          " • " + round3(sel.w) + " × " + round3(sel.h) + " unités";
+          " • " + round3(sel.w) + " × " + round3(sel.h) + t("unitsSuffix");
       } else {
-        $("#selectionInfo").textContent = "Aucun élément sélectionné — clique un élément pour le modifier";
+        $("#selectionInfo").textContent = t("noSelection");
       }
     }
     $("#zoomInfo").textContent = Math.round(zoom * 100) + " %";
@@ -529,10 +1066,10 @@
   function executePlayerCustom(el) {
     var code = String(el.customCode || "");
     if (!code.trim()) {
-      playerLog("Action custom vide pour « " + (el.label || el.name) + " ».", "error");
+      playerLog(t("emptyCustom", { label: el.label || el.name }), "error");
       return;
     }
-    playerLog("Exécution du code custom de « " + (el.label || el.name) + " »…", "action");
+    playerLog(t("execCustom", { label: el.label || el.name }), "action");
     try {
       var fn = new Function("p", "api", "\"use strict\";\n" + code);
       fn(PLAYER_ID, createPlayerApi());
@@ -544,7 +1081,7 @@
   function playerGoTo(screenId) {
     var target = screenById(screenId);
     if (!target) {
-      playerLog("Écran de destination introuvable (id " + screenId + ").", "error");
+      playerLog(t("screenNotFound", { id: screenId }), "error");
       return;
     }
     clearTimeout(playerTransitionTimer);
@@ -556,8 +1093,8 @@
       playerScreenId = target.id;
       layer.classList.remove("is-transitioning");
       renderPreview();
-      playerLog("Écran affiché : « " + target.name + " ».", "action");
-      if (!target.elements.length) playerLog("Attention : cet écran est vide.", "error");
+      playerLog(t("screenShown", { name: target.name }), "action");
+      if (!target.elements.length) playerLog(t("emptyScreenWarn"), "error");
     }, delay);
   }
 
@@ -565,7 +1102,7 @@
     if (playerAuto) setPlayerAuto(false, true);
     playerStarted = true;
     var spawn = ((project.settings || {}).spawnPos || []).join(", ");
-    playerLog("Démarrage de la partie — téléport au spawn [" + spawn + "], HUD physique inventaire restaurés.", "action");
+    playerLog(t("gameStartLog", { spawn: spawn }), "action");
     renderPreview();
   }
 
@@ -575,17 +1112,17 @@
     var label = el.label || el.name || "Bouton";
     if (el.actionType === "goto") {
       var target = screenById(el.actionTarget);
-      playerLog("Clic « " + label + " » → écran « " + (target ? target.name : "?") + " ».", "action");
+      playerLog(t("clickGoto", { label: label, name: target ? target.name : "?" }), "action");
       renderPreview();
       playerGoTo(el.actionTarget);
     } else if (el.actionType === "start") {
-      playerLog("Clic « " + label + " » → démarrage de la partie.", "action");
+      playerLog(t("clickStart", { label: label }), "action");
       playerStartGame();
     } else if (el.actionType === "custom") {
       executePlayerCustom(el);
       renderPreview();
     } else {
-      playerLog("Clic « " + label + " » → aucune action (juste décoratif).", "info");
+      playerLog(t("clickNone", { label: label }), "info");
       renderPreview();
     }
   }
@@ -595,7 +1132,7 @@
     if (!e.target.closest) return;
     if (playerAuto) {
       setPlayerAuto(false, true);
-      playerLog("Démo auto arrêtée — clic manuel.", "info");
+      playerLog(t("autoStoppedManual"), "info");
     }
     if (e.target.closest("#playerBackBtn")) return; // géré par son propre bouton
     var zone = e.target.closest(".player-click-zone");
@@ -620,7 +1157,7 @@
     playerClicks = 0;
     if (announce) {
       var home = screenById(playerScreenId);
-      playerLog("Simulation recommencée — écran d’accueil : « " + (home ? home.name : "?") + " ».", "action");
+      playerLog(t("simRestarted", { name: home ? home.name : "?" }), "action");
     }
     renderPreview();
   }
@@ -629,7 +1166,7 @@
     playerMode = !!on;
     document.body.classList.toggle("player-mode", playerMode);
     $("#playerModeIcon").textContent = playerMode ? "✎" : "▶";
-    $("#playerModeLabel").textContent = playerMode ? "Mode édition" : "Aperçu joueur";
+    $("#playerModeLabel").textContent = playerMode ? t("editMode") : t("playerModeLabel");
     $("#playerBar").hidden = !playerMode;
     $("#playerLogPanel").hidden = !playerMode;
     if (playerMode) {
@@ -642,10 +1179,10 @@
       playerLogEntries = [];
       renderPlayerLog();
       var home = screenById(playerScreenId);
-      playerLog("Aperçu joueur démarré — tu arrives sur l’écran d’accueil « " + (home ? home.name : "?") + " ».", "action");
-      playerLog("Clique les boutons (leur zone élargie est prise en compte) et bouge ta souris : la caméra suit ton curseur. Les actions personnalisées s’exécutent avec un faux api qui écrit dans cette console.");
+      playerLog(t("playerStartedLog", { name: home ? home.name : "?" }), "action");
+      playerLog(t("playerStartedHint"));
       if (home && !home.elements.some(function (e2) { return e2.type === "button"; })) {
-        playerLog("Attention : l’écran d’accueil ne contient aucun bouton.", "error");
+        playerLog(t("homeNoButton"), "error");
       }
     } else {
       setPlayerAuto(false, true);
@@ -762,17 +1299,17 @@
     playerAuto = !!on;
     var btn = $("#playerAutoBtn");
     if (btn) {
-      btn.textContent = playerAuto ? "⏸ Démo auto" : "▶ Démo auto";
+      btn.textContent = playerAuto ? t("autoBtnOn") : t("autoBtnOff");
       btn.classList.toggle("is-active", playerAuto);
       btn.setAttribute("aria-pressed", String(playerAuto));
     }
     clearTimeout(playerAutoTimer);
     playerAutoTimer = null;
     if (playerAuto) {
-      playerLog("Démo auto démarrée — je clique les boutons pour tester ton parcours.", "action");
+      playerLog(t("autoStarted"), "action");
       playerAutoStep();
     } else if (!silent) {
-      playerLog("Démo auto arrêtée.", "info");
+      playerLog(t("autoStopped"), "info");
     }
   }
 
@@ -786,7 +1323,7 @@
       var idx = project.screens.indexOf(scr);
       var next = project.screens[(idx + 1) % project.screens.length];
       if (next && next.id !== scr.id) playerGoTo(next.id);
-      else { playerLog("Démo auto : aucun autre écran à montrer.", "error"); setPlayerAuto(false, true); return; }
+      else { playerLog(t("autoNoScreen"), "error"); setPlayerAuto(false, true); return; }
     } else {
       var gotos = buttons.filter(function (b) {
         return b.actionType === "goto" && screenById(b.actionTarget) && b.actionTarget !== scr.id;
@@ -928,52 +1465,52 @@
     var idx = scr ? scr.elements.indexOf(el) : -1;
     var items = [];
     if (el.type !== "decor") {
-      items.push({ label: "Éditer le texte", shortcut: "Double-clic", action: function () { startInlineEdit(el.id); } });
+      items.push({ label: t("editText"), shortcut: t("doubleClick"), action: function () { startInlineEdit(el.id); } });
     }
-    items.push({ label: "Dupliquer", shortcut: "Ctrl+D", action: function () { duplicateElement(el.id); } });
+    items.push({ label: t("duplicate"), shortcut: "Ctrl+D", action: function () { duplicateElement(el.id); } });
     items.push({ sep: true });
     items.push({
-      label: "Premier plan", disabled: !(idx >= 0 && idx < scr.elements.length - 1),
+      label: t("bringFront"), disabled: !(idx >= 0 && idx < scr.elements.length - 1),
       action: function () { moveInOrder(el, 1); }
     });
     items.push({
-      label: "Arrière-plan", disabled: !(idx > 0),
+      label: t("sendBack"), disabled: !(idx > 0),
       action: function () { moveInOrder(el, -1); }
     });
     items.push({
-      label: el.editorHidden ? "Afficher dans l’aperçu" : "Masquer dans l’aperçu",
+      label: el.editorHidden ? t("showInPreview") : t("hideInPreview"),
       action: function () { el.editorHidden = !el.editorHidden; commit(); renderPreview(); renderLayers(); }
     });
     items.push({ sep: true });
-    items.push({ label: "Supprimer", shortcut: "Suppr", danger: true, action: function () { deleteElement(el.id); } });
-    showContextMenu(x, y, el.name || (TYPE_LABELS[el.type] || "Élément"), items);
+    items.push({ label: t("delete"), shortcut: t("shortcutDelete"), danger: true, action: function () { deleteElement(el.id); } });
+    showContextMenu(x, y, el.name || typeLabel(el.type), items);
   }
 
   function openEmptyContextMenu(wx, wy, x, y) {
     contextTarget = { kind: "empty" };
     var at = { x: wx, y: wy };
-    showContextMenu(x, y, "Ajouter ici", [
-      { label: "Panneau", action: function () { addElement("panel", at); } },
-      { label: "Bouton", action: function () { addElement("button", at); } },
-      { label: "Texte", action: function () { addElement("text", at); } },
-      { label: "Barre décorative", action: function () { addElement("decor", at); } },
+    showContextMenu(x, y, t("addHere"), [
+      { label: t("typePanel"), action: function () { addElement("panel", at); } },
+      { label: t("typeButton"), action: function () { addElement("button", at); } },
+      { label: t("typeText"), action: function () { addElement("text", at); } },
+      { label: t("decorBar"), action: function () { addElement("decor", at); } },
       { sep: true },
-      { label: "Enregistrer le projet", shortcut: "Ctrl+S", action: function () { commit(); saveNow(); toast("Projet enregistré ✓ (Ctrl+S)"); } },
-      { label: "Annuler", shortcut: "Ctrl+Z", disabled: historyIndex <= 0, action: function () { undo(); } },
-      { label: "Rétablir", shortcut: "Ctrl+Y", disabled: historyIndex >= history.length - 1, action: function () { redo(); } }
+      { label: t("saveProject"), shortcut: "Ctrl+S", action: function () { commit(); saveNow(); toast(t("projectSaved")); } },
+      { label: t("undoLbl"), shortcut: "Ctrl+Z", disabled: historyIndex <= 0, action: function () { undo(); } },
+      { label: t("redoLbl"), shortcut: "Ctrl+Y", disabled: historyIndex >= history.length - 1, action: function () { redo(); } }
     ]);
   }
 
   function openPlayerContextMenu(x, y) {
     contextTarget = { kind: "player" };
-    showContextMenu(x, y, "Aperçu joueur", [
-      { label: "Recommencer", shortcut: "R", action: function () { resetPlayerSimulation(true); } },
+    showContextMenu(x, y, t("playerModeLabel"), [
+      { label: t("restartLbl"), shortcut: "R", action: function () { resetPlayerSimulation(true); } },
       {
-        label: playerAuto ? "Arrêter la démo auto" : "Démarrer la démo auto",
+        label: playerAuto ? t("stopAutoDemo") : t("startAutoDemo"),
         action: function () { setPlayerAuto(!playerAuto); }
       },
       { sep: true },
-      { label: "Quitter l’aperçu", shortcut: "Échap", action: function () { setPlayerMode(false); } }
+      { label: t("quitPreview"), shortcut: t("escShortcut"), action: function () { setPlayerMode(false); } }
     ]);
   }
 
@@ -1059,7 +1596,7 @@
       b.className = "screen-tab" + (s.id === currentScreenId ? " is-active" : "");
       b.dataset.screenId = s.id;
       b.setAttribute("role", "tab");
-      b.title = s.name + (s.id === project.startScreenId ? " (écran d'accueil)" : "");
+      b.title = s.name + (s.id === project.startScreenId ? t("homeSuffix") : "");
       var star = document.createElement("span");
       star.className = "home-star";
       star.textContent = s.id === project.startScreenId ? "★" : "";
@@ -1073,7 +1610,13 @@
 
   /* ---------------- Liste des calques ---------------- */
 
-  var TYPE_LABELS = { panel: "Panneau", button: "Bouton", text: "Texte", decor: "Barre décor" };
+  function typeLabel(type) {
+    if (type === "panel") return t("typePanel");
+    if (type === "button") return t("typeButton");
+    if (type === "text") return t("typeText");
+    if (type === "decor") return t("typeDecor");
+    return String(type || "");
+  }
   var TYPE_ICONS = { panel: "▭", button: "▬", text: "T", decor: "━" };
 
   function renderLayers() {
@@ -1082,7 +1625,7 @@
     var els = scr ? scr.elements : [];
     $("#layersCount").textContent = String(els.length);
     if (!els.length) {
-      list.innerHTML = '<div class="layers-empty">Aucun élément sur cet écran.<br>Ajoute un panneau pour commencer.</div>';
+      list.innerHTML = '<div class="layers-empty">' + t("layersEmptyHtml") + '</div>';
       return;
     }
     list.innerHTML = "";
@@ -1101,13 +1644,13 @@
         meta.className = "layer-meta";
         var nm = document.createElement("span");
         nm.className = "layer-name";
-        nm.textContent = el.name || TYPE_LABELS[el.type];
+        nm.textContent = el.name || typeLabel(el.type);
         var sub = document.createElement("span");
         sub.className = "layer-sub";
-        var detail = TYPE_LABELS[el.type] || el.type;
+        var detail = typeLabel(el.type);
         if (el.type === "button") detail += " • " + actionSummary(el);
-        else if (String(el.label || "").trim()) detail += " • « " + el.label + " »";
-        if (el.editorHidden) detail += " • masqué (aperçu)";
+        else if (String(el.label || "").trim()) detail += lang === "fr" ? " • « " + el.label + " »" : " • “" + el.label + "”";
+        if (el.editorHidden) detail += t("hiddenPreviewSuffix");
         sub.textContent = detail;
         meta.appendChild(nm);
         meta.appendChild(sub);
@@ -1115,11 +1658,11 @@
         var actions = document.createElement("div");
         actions.className = "layer-actions";
         actions.innerHTML =
-          '<button class="layer-btn" data-layer-action="front" data-id="' + el.id + '" title="Premier plan" ' + (idx === els.length - 1 ? "disabled style=\"opacity:.3\"" : "") + '>↑</button>' +
-          '<button class="layer-btn" data-layer-action="back" data-id="' + el.id + '" title="Arrière-plan" ' + (idx === 0 ? "disabled style=\"opacity:.3\"" : "") + '>↓</button>' +
-          '<button class="layer-btn ' + (el.editorHidden ? "is-off" : "") + '" data-layer-action="eye" data-id="' + el.id + '" title="' + (el.editorHidden ? "Afficher dans l’aperçu" : "Masquer dans l’aperçu") + '">' + (el.editorHidden ? "◌" : "◉") + '</button>' +
-          '<button class="layer-btn" data-layer-action="dup" data-id="' + el.id + '" title="Dupliquer (Ctrl+D)">⧉</button>' +
-          '<button class="layer-btn danger" data-layer-action="del" data-id="' + el.id + '" title="Supprimer">×</button>';
+          '<button class="layer-btn" data-layer-action="front" data-id="' + el.id + '" title="' + esc(t("bringFront")) + '" ' + (idx === els.length - 1 ? "disabled style=\"opacity:.3\"" : "") + '>↑</button>' +
+          '<button class="layer-btn" data-layer-action="back" data-id="' + el.id + '" title="' + esc(t("sendBack")) + '" ' + (idx === 0 ? "disabled style=\"opacity:.3\"" : "") + '>↓</button>' +
+          '<button class="layer-btn ' + (el.editorHidden ? "is-off" : "") + '" data-layer-action="eye" data-id="' + el.id + '" title="' + (el.editorHidden ? t("showInPreview") : t("hideInPreview")) + '">' + (el.editorHidden ? "◌" : "◉") + '</button>' +
+          '<button class="layer-btn" data-layer-action="dup" data-id="' + el.id + '" title="' + esc(t("duplicate")) + ' (Ctrl+D)">⧉</button>' +
+          '<button class="layer-btn danger" data-layer-action="del" data-id="' + el.id + '" title="' + esc(t("delete")) + '">×</button>';
 
         item.appendChild(icon);
         item.appendChild(meta);
@@ -1131,12 +1674,12 @@
 
   function actionSummary(el) {
     if (el.actionType === "goto") {
-      var t = screenById(el.actionTarget);
-      return "→ " + (t ? t.name : "(écran supprimé)");
+      var target = screenById(el.actionTarget);
+      return "→ " + (target ? target.name : t("deletedScreenLbl"));
     }
-    if (el.actionType === "start") return "démarrer la partie";
-    if (el.actionType === "custom") return "code custom";
-    return "sans action";
+    if (el.actionType === "start") return t("startGameSummary");
+    if (el.actionType === "custom") return t("customCodeSummary");
+    return t("noActionSummary");
   }
 
   function moveInOrder(el, dir) {
@@ -1161,13 +1704,13 @@
     if (!src) return;
     var copy = JSON.parse(JSON.stringify(src));
     copy.id = presets.uid("el");
-    copy.name = (src.name || "Élément") + " copie";
+    copy.name = (src.name || t("elementLbl")) + t("copySuffix");
     copy.x = round3(src.x + 0.3);
     copy.y = round3(src.y - 0.3);
     scr.elements.splice(idx + 1, 0, copy);
     commit();
     selectElement(copy.id);
-    toast("Élément dupliqué");
+    toast(t("elementDuplicated"));
   }
 
   function deleteElement(id) {
@@ -1216,88 +1759,86 @@
     var el = selectedElement();
     if (!el) {
       panel.innerHTML =
-        '<div class="prop-empty"><strong>Rien de sélectionné</strong>' +
-        'Clique un élément sur l’aperçu (ou dans la liste de gauche) pour modifier ses propriétés ici.<br><br>' +
-        'Astuce : onglet <strong>Projet</strong> pour la caméra et les positions.</div>';
+        '<div class="prop-empty">' + t("nothingSelectedHtml") + '</div>';
       return;
     }
 
     var html = "";
     html += '<div class="prop-section">';
-    html += '<span class="type-badge">' + esc(TYPE_LABELS[el.type] || el.type) + '</span>';
-    html += textField("Nom (sert dans le code généré)", "name", el.name || "", "Nom de l’élément");
-    html += sliderField("Position X", "x", el.x, -5.5, 5.5, 0.05);
-    html += sliderField("Position Y", "y", el.y, -3.1, 3.1, 0.05);
+    html += '<span class="type-badge">' + esc(typeLabel(el.type)) + '</span>';
+    html += textField(t("nameField"), "name", el.name || "", t("namePh"));
+    html += sliderField(t("posXField"), "x", el.x, -5.5, 5.5, 0.05);
+    html += sliderField(t("posYField"), "y", el.y, -3.1, 3.1, 0.05);
     if (el.type !== "text") {
-      html += sliderField("Largeur", "w", el.w, 0.1, 10, 0.05);
-      html += sliderField("Hauteur", "h", el.h, 0.05, 6, 0.05);
-      html += sliderField("Profondeur (épaisseur)", "depth", el.depth, 0.02, 0.6, 0.01);
+      html += sliderField(t("widthField"), "w", el.w, 0.1, 10, 0.05);
+      html += sliderField(t("heightField"), "h", el.h, 0.05, 6, 0.05);
+      html += sliderField(t("depthField"), "depth", el.depth, 0.02, 0.6, 0.01);
     }
     html += '</div>';
 
     if (el.type !== "text") {
-      html += '<div class="prop-section"><h3>Style</h3>';
-      html += colorField("Couleur de remplissage", "fill", el.fill);
+      html += '<div class="prop-section"><h3>' + t("styleSection") + '</h3>';
+      html += colorField(t("fillColorField"), "fill", el.fill);
       if (el.type !== "decor") {
-        html += checkField("Bordure décorative", "borderEnabled", !!el.borderEnabled);
+        html += checkField(t("borderDecorField"), "borderEnabled", !!el.borderEnabled);
         if (el.borderEnabled) {
-          html += colorField("Couleur de bordure", "borderColor", el.borderColor);
-          html += sliderField("Épaisseur de bordure", "borderSize", el.borderSize, 0, 0.4, 0.01);
+          html += colorField(t("borderColorField"), "borderColor", el.borderColor);
+          html += sliderField(t("borderSizeField"), "borderSize", el.borderSize, 0, 0.4, 0.01);
         }
       }
-      html += sliderField("Émissif (0 = éteint, 1 = très lumineux)", "emissive", el.emissive, 0, 1, 0.05);
-      html += '<p class="sub-note">Le rendu exact dans Bloxd = <strong>diffuseColor</strong> + <strong>emissiveColor</strong> calculés à partir de ces couleurs.</p>';
+      html += sliderField(t("emissiveField"), "emissive", el.emissive, 0, 1, 0.05);
+      html += '<p class="sub-note">' + t("emissiveNoteHtml") + '</p>';
       html += '</div>';
     }
 
     if (el.type === "text" || el.type === "button" || el.type === "panel") {
-      html += '<div class="prop-section"><h3>Texte</h3>';
-      html += textField(el.type === "text" ? "Contenu du texte" : "Libellé affiché", "label", el.label || "", el.type === "text" ? "Ton texte…" : "Texte du bouton…");
-      html += sliderField("Taille de police (px du nametag)", "labelSize", el.labelSize, 10, 90, 1);
-      html += colorField("Couleur du texte", "labelColor", el.labelColor);
+      html += '<div class="prop-section"><h3>' + t("textSectionLbl") + '</h3>';
+      html += textField(el.type === "text" ? t("textContentField") : t("labelField"), "label", el.label || "", el.type === "text" ? t("textPh") : t("buttonPh"));
+      html += sliderField(t("fontSizeField"), "labelSize", el.labelSize, 10, 90, 1);
+      html += colorField(t("textColorField"), "labelColor", el.labelColor);
       if (el.type !== "text") {
-        html += sliderField("Décalage vertical du texte", "labelOffsetY", el.labelOffsetY, -2, 2, 0.05);
+        html += sliderField(t("labelOffsetField"), "labelOffsetY", el.labelOffsetY, -2, 2, 0.05);
       }
       html += '</div>';
     }
 
     if (el.type === "button") {
-      html += '<div class="prop-section"><h3>Action au clic</h3>';
-      html += '<div class="field"><label>Que se passe-t-il au clic ?</label>' +
+      html += '<div class="prop-section"><h3>' + t("actionSection") + '</h3>';
+      html += '<div class="field"><label>' + t("whatOnClick") + '</label>' +
         '<select class="select-input" data-el-field="actionType">' +
-        '<option value="none"' + (el.actionType === "none" ? " selected" : "") + '>Aucune (simple décor interactif)</option>' +
-        '<option value="goto"' + (el.actionType === "goto" ? " selected" : "") + '>Aller vers un écran…</option>' +
-        '<option value="start"' + (el.actionType === "start" ? " selected" : "") + '>Démarrer la partie (ferme le menu)</option>' +
-        '<option value="custom"' + (el.actionType === "custom" ? " selected" : "") + '>Exécuter mon code personnalisé…</option>' +
+        '<option value="none"' + (el.actionType === "none" ? " selected" : "") + '>' + t("actNone") + '</option>' +
+        '<option value="goto"' + (el.actionType === "goto" ? " selected" : "") + '>' + t("actGoto") + '</option>' +
+        '<option value="start"' + (el.actionType === "start" ? " selected" : "") + '>' + t("actStart") + '</option>' +
+        '<option value="custom"' + (el.actionType === "custom" ? " selected" : "") + '>' + t("actCustom") + '</option>' +
         '</select></div>';
       if (el.actionType === "goto") {
-        html += '<div class="field"><label>Écran de destination</label><select class="select-input" data-el-field="actionTarget">';
+        html += '<div class="field"><label>' + t("targetScreenField") + '</label><select class="select-input" data-el-field="actionTarget">';
         project.screens.forEach(function (s) {
           html += '<option value="' + esc(s.id) + '"' + (el.actionTarget === s.id ? " selected" : "") + '>' + esc(s.name) + '</option>';
         });
         html += '</select></div>';
       }
       if (el.actionType === "custom") {
-        html += '<div class="field"><label>Code exécuté au clic (variable <code>p</code> = joueur)</label>' +
-          '<textarea class="textarea-input" data-el-field="customCode" rows="4" spellcheck="false" placeholder="api.log(&quot;Bouton cliqué !&quot;)">' +
+        html += '<div class="field"><label>' + t("customCodeFieldHtml") + '</label>' +
+          '<textarea class="textarea-input" data-el-field="customCode" rows="4" spellcheck="false" placeholder="' + esc(t("customPlaceholder")) + '">' +
           esc(el.customCode || "") + '</textarea>' +
-          '<p class="sub-note">Ce snippet est injecté tel quel dans la fonction <code>activateAction</code> du code généré.</p></div>';
+          '<p class="sub-note">' + t("customNoteHtml") + '</p></div>';
       }
-      html += sliderField("Zone de clic élargie (marge en unités)", "clickPad", el.clickPad, 0, 2, 0.05);
-      html += '<p class="sub-note">Astuce reprise de ton menu d’origine : une zone plus grande que le visuel rend le clic tolérant, même si le joueur vise à côté du bouton.</p>';
+      html += sliderField(t("clickPadField"), "clickPad", el.clickPad, 0, 2, 0.05);
+      html += '<p class="sub-note">' + t("clickPadNoteHtml") + '</p>';
       html += '</div>';
     }
 
-    html += '<div class="prop-section"><h3>Organisation</h3>';
-    html += checkField("Masquer dans l’aperçu uniquement", "editorHidden", !!el.editorHidden);
-    html += '<p class="sub-note">L’élément reste présent dans le code généré : ce réglage ne sert qu’à travailler dans l’éditeur.</p>';
+    html += '<div class="prop-section"><h3>' + t("organizeSection") + '</h3>';
+    html += checkField(t("hideEditorField"), "editorHidden", !!el.editorHidden);
+    html += '<p class="sub-note">' + t("editorHiddenNoteHtml") + '</p>';
     html += '<div class="field" style="margin-top:12px"><div class="btn-row">' +
-      '<button class="btn btn-ghost btn-small" data-prop-action="front">↑ Premier plan</button>' +
-      '<button class="btn btn-ghost btn-small" data-prop-action="back">↓ Arrière-plan</button>' +
+      '<button class="btn btn-ghost btn-small" data-prop-action="front">' + t("frontBtn") + '</button>' +
+      '<button class="btn btn-ghost btn-small" data-prop-action="back">' + t("backBtn") + '</button>' +
       '</div></div>';
     html += '<div class="btn-row">' +
-      '<button class="btn btn-ghost btn-small" data-prop-action="duplicate">⧉ Dupliquer</button>' +
-      '<button class="btn btn-danger-ghost btn-small" data-prop-action="delete">Supprimer</button>' +
+      '<button class="btn btn-ghost btn-small" data-prop-action="duplicate">' + t("duplicateBtn") + '</button>' +
+      '<button class="btn btn-danger-ghost btn-small" data-prop-action="delete">' + t("deleteBtn") + '</button>' +
       '</div>';
     html += '</div>';
 
@@ -1307,24 +1848,26 @@
   function screenPropsHtml() {
     var s = currentScreen();
     if (!s) return "";
-    var html = '<div class="prop-section"><h3>Écran courant</h3>';
-    html += '<div class="field"><label>Nom de l’écran</label>' +
+    var html = '<div class="prop-section"><h3>' + t("currentScreenSection") + '</h3>';
+    html += '<div class="field"><label>' + t("screenNameField") + '</label>' +
       '<input class="text-input" type="text" data-screen-field="name" value="' + esc(s.name) + '" spellcheck="false"></div>';
-    html += '<p class="sub-note">' + s.elements.length + ' élément(s) sur cet écran. ' +
-      (s.id === project.startScreenId ? "C’est l’écran affiché à l’arrivée du joueur." : "Le joueur arrive sur l’écran d’accueil (★).") + '</p>';
+    html += '<p class="sub-note">' + t("elementsOnScreen", {
+      n: s.elements.length,
+      info: s.id === project.startScreenId ? t("onScreenInfoHome") : t("onScreenInfoNotHome")
+    }) + '</p>';
     html += '<div class="field" style="margin-top:12px"><div class="btn-row">';
     if (s.id !== project.startScreenId) {
-      html += '<button class="btn btn-primary btn-small" data-prop-action="screen-home">★ Écran d’accueil</button>';
+      html += '<button class="btn btn-primary btn-small" data-prop-action="screen-home">' + t("setHomeBtn") + '</button>';
     }
-    html += '<button class="btn btn-ghost btn-small" data-prop-action="screen-duplicate">⧉ Dupliquer l’écran</button>';
+    html += '<button class="btn btn-ghost btn-small" data-prop-action="screen-duplicate">' + t("duplicateScreenBtn") + '</button>';
     html += '</div></div>';
-    html += '<div class="btn-row"><button class="btn btn-danger-ghost btn-small" data-prop-action="screen-delete">Supprimer cet écran</button></div>';
+    html += '<div class="btn-row"><button class="btn btn-danger-ghost btn-small" data-prop-action="screen-delete">' + t("deleteScreenBtn") + '</button></div>';
     html += '</div>';
 
-    html += '<div class="prop-section"><h3>Boutons de cet écran</h3>';
+    html += '<div class="prop-section"><h3>' + t("screenButtonsSection") + '</h3>';
     var buttons = s.elements.filter(function (e) { return e.type === "button"; });
     if (!buttons.length) {
-      html += '<p class="sub-note" style="margin-top:0">Aucun bouton sur cet écran. Ajoute un bouton depuis la colonne de gauche, puis choisis son action dans ses propriétés.</p>';
+      html += '<p class="sub-note" style="margin-top:0">' + t("noButtonsNoteHtml") + '</p>';
     } else {
       html += '<ul class="action-summary">';
       buttons.forEach(function (b) {
@@ -1353,40 +1896,40 @@
 
   function projectPropsHtml() {
     var st = project.settings;
-    var html = '<div class="prop-section"><h3>Projet</h3>';
-    html += '<div class="field"><label>Nom du projet</label>' +
+    var html = '<div class="prop-section"><h3>' + t("projectSection") + '</h3>';
+    html += '<div class="field"><label>' + t("projectNameField") + '</label>' +
       '<input class="text-input" type="text" data-proj-field="name" value="' + esc(project.name) + '" spellcheck="false"></div>';
-    html += '<div class="field"><label>Écran d’accueil (à la connexion)</label><select class="select-input" data-proj-field="startScreenId">';
+    html += '<div class="field"><label>' + t("homeScreenField") + '</label><select class="select-input" data-proj-field="startScreenId">';
     project.screens.forEach(function (s) {
       html += '<option value="' + esc(s.id) + '"' + (project.startScreenId === s.id ? " selected" : "") + '>' + esc(s.name) + '</option>';
     });
     html += '</select></div>';
-    html += '<div class="field"><label>Style de rendu du code généré</label><select class="select-input" data-proj-field="renderStyle">';
-    html += '<option value="boxes"' + (st.renderStyle === "textboxes" ? "" : " selected") + '>Boîtes 3D (meshes Box portés par carriers)</option>';
-    html += '<option value="textboxes"' + (st.renderStyle === "textboxes" ? " selected" : "") + '>Boîtes texte (multilineTextBox, style Knight Fall)</option>';
+    html += '<div class="field"><label>' + t("renderStyleField") + '</label><select class="select-input" data-proj-field="renderStyle">';
+    html += '<option value="boxes"' + (st.renderStyle === "textboxes" ? "" : " selected") + '>' + t("renderBoxesOpt") + '</option>';
+    html += '<option value="textboxes"' + (st.renderStyle === "textboxes" ? " selected" : "") + '>' + t("renderTextboxesOpt") + '</option>';
     html += '</select></div>';
-    html += '<p class="sub-note">Le style « Boîtes texte » dessine chaque panneau/bouton avec un <code>multilineTextBox</code> sur une ancre invisible : aucun mesh Box (1 ancre minuscule par boîte). La correction verticale des textes ci-dessous ne concerne que le style Boîtes 3D (nametags).</p>';
-    html += '<p class="sub-note">Ces réglages correspondent aux valeurs Bloxd de ton menu d’origine : caméra fixe, joueur figé devant l’UI, puis téléporté au lancement.</p>';
+    html += '<p class="sub-note">' + t("renderStyleNoteHtml") + '</p>';
+    html += '<p class="sub-note">' + t("settingsNoteHtml") + '</p>';
     html += '</div>';
 
-    html += '<div class="prop-section"><h3>Caméra & positions</h3>';
-    html += vecFieldHtml("Caméra (position)", "camera", st.camera);
-    html += vecFieldHtml("Caméra (point visé)", "lookAt", st.lookAt);
-    html += vecFieldHtml("Joueur pendant le menu", "playerPos", st.playerPos);
-    html += vecFieldHtml("Joueur au lancement", "spawnPos", st.spawnPos);
+    html += '<div class="prop-section"><h3>' + t("cameraSection") + '</h3>';
+    html += vecFieldHtml(t("cameraPosField"), "camera", st.camera);
+    html += vecFieldHtml(t("lookAtField"), "lookAt", st.lookAt);
+    html += vecFieldHtml(t("playerPosField"), "playerPos", st.playerPos);
+    html += vecFieldHtml(t("spawnPosField"), "spawnPos", st.spawnPos);
     html += '</div>';
 
-    html += '<div class="prop-section"><h3>Plan de l’UI</h3>';
+    html += '<div class="prop-section"><h3>' + t("uiPlaneSection") + '</h3>';
     html += '<div class="field-grid-2">' +
-      '<div class="field"><label>Centre Y du plan</label><input class="number-input" style="width:100%" type="number" step="0.1" data-proj-field="planeY" data-kind="float" value="' + esc(st.planeY) + '"></div>' +
-      '<div class="field"><label>Profondeur Z du plan</label><input class="number-input" style="width:100%" type="number" step="0.1" data-proj-field="planeZ" data-kind="float" value="' + esc(st.planeZ) + '"></div>' +
+      '<div class="field"><label>' + t("planeYField") + '</label><input class="number-input" style="width:100%" type="number" step="0.1" data-proj-field="planeY" data-kind="float" value="' + esc(st.planeY) + '"></div>' +
+      '<div class="field"><label>' + t("planeZField") + '</label><input class="number-input" style="width:100%" type="number" step="0.1" data-proj-field="planeZ" data-kind="float" value="' + esc(st.planeZ) + '"></div>' +
       '</div>';
-    html += projSlider("Champ de vision (FOV)", "fov", st.fov, 40, 100, 1);
-    html += '<div class="field"><label>Transition caméra (ms)</label><input class="number-input" style="width:100%" type="number" step="50" min="0" data-proj-field="blendMs" data-kind="float" value="' + esc(st.blendMs) + '"></div>';
-    html += '<label class="check-row"><input type="checkbox" data-proj-field="hideHud" ' + (st.hideHud ? "checked" : "") + '> Masquer le HUD pendant le menu</label>';
-    html += projSlider("Correction verticale des textes (unités, à 38 px)", "textLift", (st.textLift == null ? -0.55 : st.textLift), -1.2, 0.6, 0.01);
-    html += '<p class="sub-note">Dans Bloxd, les textes (nametags) flottent environ <strong>0,5 unité au-dessus</strong> de la position de leur mesh : sans correction, ils apparaissent trop haut sur leur bouton. Ce réglage place les meshes plus bas dans le code généré (valeur négative par défaut) pour que le texte final soit centré, comme dans l’aperçu. Augmente la valeur si tes textes restent trop hauts en jeu, diminue-la s’ils sont trop bas ; l’ajustement fin par élément reste possible avec « Décalage vertical du texte ».</p>';
-    html += '<p class="sub-note">Les éléments sont placés en coordonnées monde : <code>x = leur X</code>, <code>y = centre Y + leur Y</code>, autour de <code>Z ≈ plan</code>. L’aperçu est centré en (0, 0).</p>';
+    html += projSlider(t("fovField"), "fov", st.fov, 40, 100, 1);
+    html += '<div class="field"><label>' + t("blendField") + '</label><input class="number-input" style="width:100%" type="number" step="50" min="0" data-proj-field="blendMs" data-kind="float" value="' + esc(st.blendMs) + '"></div>';
+    html += '<label class="check-row"><input type="checkbox" data-proj-field="hideHud" ' + (st.hideHud ? "checked" : "") + '> ' + t("hideHudField") + '</label>';
+    html += projSlider(t("textLiftField"), "textLift", (st.textLift == null ? -0.55 : st.textLift), -1.2, 0.6, 0.01);
+    html += '<p class="sub-note">' + t("textLiftNoteHtml") + '</p>';
+    html += '<p class="sub-note">' + t("worldNoteHtml") + '</p>';
     html += '</div>';
     return html;
   }
@@ -1490,16 +2033,16 @@
     scr.elements.push(el);
     commit();
     selectElement(el.id);
-    toast((TYPE_LABELS[type] || "Élément") + " ajouté — glisse-le à sa place");
+    toast(t("elementAdded", { type: typeLabel(type) }));
   }
 
   function addScreen() {
-    var s = presets.makeScreen(uniqueScreenName("Nouvel écran"));
+    var s = presets.makeScreen(uniqueScreenName(t("newScreenName")));
     s.elements = [
-      presets.makeElement("text", { name: "Titre", x: 0, y: 1.1, label: "Nouvel écran", labelSize: 48 }),
+      presets.makeElement("text", { name: t("elTitleName"), x: 0, y: 1.1, label: t("newScreenName"), labelSize: 48 }),
       presets.makeElement("decor", { name: "Accent", x: 0, y: 0.72, w: 0.9, h: 0.04 }),
       presets.makeElement("button", {
-        name: "Retour", x: 0, y: -0.6, w: 2.2, h: 0.7, label: "RETOUR", labelSize: 28,
+        name: t("elBackName"), x: 0, y: -0.6, w: 2.2, h: 0.7, label: t("elBackLabel"), labelSize: 28,
         actionType: "goto", actionTarget: project.startScreenId, clickPad: 0.4
       })
     ];
@@ -1508,7 +2051,7 @@
     selectScreen(s.id);
     rightTab = "element";
     renderAll();
-    toast("Écran « " + s.name + " » créé");
+    toast(t("screenCreated", { name: s.name }));
   }
 
   function duplicateScreen(id) {
@@ -1517,7 +2060,7 @@
     var copy = JSON.parse(JSON.stringify(src));
     var oldId = copy.id;
     copy.id = presets.uid("screen");
-    copy.name = uniqueScreenName(src.name + " copie");
+    copy.name = uniqueScreenName(src.name + t("copySuffix"));
     var idMap = {};
     copy.elements.forEach(function (el) {
       var nid = presets.uid("el");
@@ -1529,21 +2072,21 @@
     project.screens.splice(at + 1, 0, copy);
     commit();
     selectScreen(copy.id);
-    toast("Écran dupliqué : " + copy.name);
+    toast(t("screenDuplicated", { name: copy.name }));
   }
 
   function deleteScreen(id) {
-    if (project.screens.length <= 1) { toast("Impossible : il faut garder au moins un écran."); return; }
+    if (project.screens.length <= 1) { toast(t("keepScreen")); return; }
     var s = screenById(id);
     if (!s) return;
-    if (!window.confirm("Supprimer l’écran « " + s.name + " » et tous ses éléments ?")) return;
+    if (!window.confirm(t("deleteScreenConfirm", { name: s.name }))) return;
     project.screens = project.screens.filter(function (x) { return x.id !== id; });
     if (project.startScreenId === id) project.startScreenId = project.screens[0].id;
     currentScreenId = project.screens[0].id;
     selectedId = null;
     commit();
     renderAll();
-    toast("Écran supprimé");
+    toast(t("screenDeleted"));
   }
 
   function loadFreshProject(fresh, selectFirstButton) {
@@ -1566,7 +2109,7 @@
   }
 
   function appendTemplate(kind) {
-    var screens = presets.createTemplateScreens(kind, project.startScreenId);
+    var screens = presets.createTemplateScreens(kind, project.startScreenId, lang);
     if (!screens.length) return;
     if (kind === "knight") project.settings.renderStyle = "textboxes";
     screens.forEach(function (s) {
@@ -1575,24 +2118,24 @@
     });
     commit();
     selectScreen(screens[0].id);
-    toast(kind === "knight" ? "Menu Knight Fall ajouté (style boîtes texte activé)" : "Écran ajouté au projet");
+    toast(kind === "knight" ? t("knightAddedToast") : t("screenAddedToast"));
   }
 
   /* ---------------- Modale de code ---------------- */
 
   function renderCode() {
-    currentCode = codegen.generateBloxdCode(project);
+    currentCode = codegen.generateBloxdCode(project, lang);
     $("#codeOut").textContent = currentCode;
     var lines = currentCode.split("\n").length;
     $("#codeMeta").textContent =
-      project.screens.length + " écran(s) • " +
-      project.screens.reduce(function (a, s) { return a + s.elements.length; }, 0) + " élément(s) • " +
-      lines + " lignes";
-    var warnings = codegen.validateProject(project);
+      t("screensCount", { n: project.screens.length }) + " • " +
+      t("elementsCount", { n: project.screens.reduce(function (a, s) { return a + s.elements.length; }, 0) }) + " • " +
+      lines + t("linesSuffix");
+    var warnings = codegen.validateProject(project, lang);
     var box = $("#codeWarnings");
     if (warnings.length) {
       box.hidden = false;
-      box.innerHTML = "<strong>Points à vérifier avant de jouer :</strong><ul></ul>";
+      box.innerHTML = "<strong>" + t("checkTitle") + "</strong><ul></ul>";
       var ul = box.querySelector("ul");
       warnings.forEach(function (w) {
         var li = document.createElement("li");
@@ -1627,7 +2170,7 @@
   }
 
   function copyCode() {
-    function done() { toast("Code copié — colle-le dans ton bloc Bloxd !"); }
+    function done() { toast(t("codeCopied")); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(currentCode).then(done, function () { fallbackCopy(done); });
     } else {
@@ -1641,7 +2184,7 @@
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); done(); } catch (e) { toast("Copie impossible : sélectionne le code et copie-le manuellement."); }
+    try { document.execCommand("copy"); done(); } catch (e) { toast(t("copyFailed")); }
     ta.remove();
   }
 
@@ -1669,6 +2212,9 @@
     });
     $("#projectName").addEventListener("change", function () { commit(); });
 
+    var langToggle = $("#langToggle");
+    if (langToggle) langToggle.addEventListener("click", function () { setLang(lang === "fr" ? "en" : "fr"); });
+
     $("#undoBtn").addEventListener("click", undo);
     $("#redoBtn").addEventListener("click", redo);
 
@@ -1683,16 +2229,16 @@
           var parsed = presets.normalizeProject(JSON.parse(String(reader.result)));
           if (!parsed) throw new Error("format");
           loadFreshProject(parsed, true);
-          toast("Projet importé : " + project.name);
+          toast(t("projectImported", { name: project.name }));
         } catch (err) {
-          toast("Fichier invalide : ce n’est pas un projet Bloxd UI Editor.");
+          toast(t("invalidFile"));
         }
       };
       reader.readAsText(file);
     });
     $("#exportJsonBtn").addEventListener("click", function () {
       download(fileBaseName() + ".json", JSON.stringify(project, null, 2), "application/json");
-      toast("Projet téléchargé en JSON (pense à le garder !)");
+      toast(t("jsonDownloaded"));
     });
 
     // Code
@@ -1701,7 +2247,7 @@
     $("#copyCodeBtn").addEventListener("click", copyCode);
     $("#downloadCodeBtn").addEventListener("click", function () {
       download(fileBaseName() + ".js", currentCode, "text/javascript");
-      toast("Fichier .js téléchargé");
+      toast(t("jsDownloaded"));
     });
     $("#codeModal").addEventListener("click", function (e) {
       if (e.target === e.currentTarget) closeCode();
@@ -1827,7 +2373,7 @@
         case "screen-home":
           project.startScreenId = currentScreenId;
           commit(); renderAll(); renderProps();
-          toast("Écran d’accueil mis à jour");
+          toast(t("homeUpdated"));
           break;
         case "screen-duplicate": duplicateScreen(currentScreenId); break;
         case "screen-delete": deleteScreen(currentScreenId); break;
@@ -1835,15 +2381,15 @@
     });
 
     $("#loadExampleBtn").addEventListener("click", function () {
-      if (window.confirm("Recréer le menu exemple ? Ton projet actuel sera remplacé (exporte-le en JSON avant si besoin).")) {
-        loadFreshProject(presets.createDefaultProject(), true);
-        toast("Menu exemple chargé — PLAY démarre la partie, CREDITS ouvre l’écran de crédits");
+      if (window.confirm(t("recreateConfirm"))) {
+        loadFreshProject(presets.createDefaultProject(lang), true);
+        toast(t("exampleLoaded"));
       }
     });
     $("#newProjectBtn").addEventListener("click", function () {
-      if (window.confirm("Créer un nouveau projet vide ? Ton projet actuel sera remplacé.")) {
-        loadFreshProject(presets.createEmptyProject(), false);
-        toast("Nouveau projet prêt");
+      if (window.confirm(t("newProjectConfirm"))) {
+        loadFreshProject(presets.createEmptyProject(lang), false);
+        toast(t("newProjectReady"));
       }
     });
 
@@ -1860,17 +2406,17 @@
         e.preventDefault();
         if (isCodeOpen()) {
           download(fileBaseName() + ".js", currentCode, "text/javascript");
-          toast("Code téléchargé ✓ (Ctrl+S)");
+          toast(t("codeDownloaded"));
         } else {
           commit();
           saveNow();
-          toast("Projet enregistré ✓ (Ctrl+S)");
+          toast(t("projectSaved"));
         }
         return;
       }
 
       if (playerMode) {
-        if (mod && (key === "d" || key === "D")) { e.preventDefault(); toast("Quitte l’aperçu joueur pour dupliquer (Ctrl+D)"); return; }
+        if (mod && (key === "d" || key === "D")) { e.preventDefault(); toast(t("quitPreviewToDup")); return; }
         if (key === "Escape") { e.preventDefault(); setPlayerMode(false); }
         else if ((key === "r" || key === "R") && !mod) {
           var tag0 = document.activeElement && document.activeElement.tagName;
@@ -1891,7 +2437,7 @@
         if (inlineEditing) finishInlineEdit(true);
         var dupEl = selectedElement();
         if (dupEl) duplicateElement(dupEl.id);
-        else toast("Sélectionne un élément pour le dupliquer (Ctrl+D)");
+        else toast(t("selectToDup"));
         return;
       }
 
@@ -1938,6 +2484,7 @@
   /* ---------------- Démarrage ---------------- */
 
   function init() {
+    applyLang();
     $("#projectName").value = project.name;
     ensureState();
     var scr = currentScreen();
