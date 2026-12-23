@@ -145,14 +145,19 @@
     var fov = Math.round(parseFloat(settings.fov) || 65);
     var blendMs = Math.round(parseFloat(settings.blendMs == null ? 700 : settings.blendMs) || 0);
     var hideHud = settings.hideHud !== false;
-    // Les nametags Bloxd s'affichent un peu plus bas que la position du mesh :
-    // on relève les textes d'autant (proportionnel à la taille de police, réf. 38px)
-    // pour qu'ils apparaissent centrés verticalement, comme dans l'aperçu.
+    // Les nametags Bloxd flottent environ 0,5 unité au-dessus de la position de
+    // leur mesh (mesuré en jeu : sans correction, la ligne de base du texte se
+    // retrouve ~0,5 unité au-dessus du centre visé). On place donc les meshes
+    // en dessous de la position voulue (textLift négatif par défaut) pour que
+    // le texte apparaisse centré verticalement, comme dans l'aperçu. L'essentiel
+    // du décalage est fixe ; seule une petite partie suit la hauteur du glyphe,
+    // d'où le facteur 0,8 + 0,2 * taille/38.
     var textLift = parseFloat(settings.textLift);
-    if (!isFinite(textLift)) textLift = 0.05;
-    textLift = Math.max(-0.2, Math.min(0.6, textLift));
+    if (!isFinite(textLift)) textLift = -0.55;
+    textLift = Math.max(-1.2, Math.min(0.6, textLift));
     function liftFor(sizePx) {
-      return textLift * ((parseFloat(sizePx) || 38) / 38);
+      var ratio = (parseFloat(sizePx) || 38) / 38;
+      return textLift * (0.8 + 0.2 * ratio);
     }
 
     var screens = project.screens || [];
@@ -245,8 +250,8 @@
     out.push("//  Colle ce code dans un bloc de script Bloxd (//s).");
     out.push("//  Les boutons reconnaissent: aller a un ecran, demarrer,");
     out.push("//  ou du code personnalise (cherche \"Code personnalise\").");
-    out.push("//  Textes releves de " + fmt(textLift) + " unites a 38px (compensation");
-    out.push("//  verticale des nametags Bloxd, voir menu.textLift).");
+    out.push("//  Textes : meshes decales de " + fmt(textLift) + " unites a 38px");
+    out.push("//  (les nametags Bloxd flottent au-dessus de leur mesh, voir menu.textLift).");
       out.push("//  Meshes Box : dans Bloxd, la position correspond au bas du mesh,");
       out.push("//  les Y des boites sont donc decales de -hauteur/2 (centrage editeur).");
     out.push("// ============================================================");

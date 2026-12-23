@@ -5,8 +5,8 @@
 //  Colle ce code dans un bloc de script Bloxd (//s).
 //  Les boutons reconnaissent: aller a un ecran, demarrer,
 //  ou du code personnalise (cherche "Code personnalise").
-//  Textes releves de 0.05 unites a 38px (compensation
-//  verticale des nametags Bloxd, voir menu.textLift).
+//  Textes : meshes decales de -0.55 unites a 38px
+//  (les nametags Bloxd flottent au-dessus de leur mesh, voir menu.textLift).
 //  Meshes Box : dans Bloxd, la position correspond au bas du mesh,
 //  les Y des boites sont donc decales de -hauteur/2 (centrage editeur).
 // ============================================================
@@ -19,7 +19,7 @@ let menu = {
   fov: 65,
   blendMs: 700,
   hideHud: true,
-  textLift: 0.05, // correction verticale des textes (deja appliquee aux positions ci-dessous)
+  textLift: -0.55, // correction verticale des textes (deja appliquee aux positions ci-dessous)
   refs: {},
   buttons: {},
   buttonActions: {
@@ -124,7 +124,7 @@ let createMenu = () => {
   menu.screenMeshes["principal"] = []
 
   // Texte : Titre
-  menu.refs["titre"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,11.018,8.39])
+  menu.refs["titre"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,10.359,8.39])
   addToScreen("principal", menu.refs["titre"])
   addLabel(menu.refs["titre"], "Placeholder", "52px", "#edf5ff")
 
@@ -151,7 +151,7 @@ let createMenu = () => {
   }, [0,9.345,8.19])
   addToScreen("principal", menu.refs["bouton_play"])
   makeButtonMesh(menu.refs["bouton_play"], "bouton_play")
-  menu.refs["bouton_play_text"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,9.75,8.03])
+  menu.refs["bouton_play_text"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,9.15,8.03])
   addToScreen("principal", menu.refs["bouton_play_text"])
   addLabel(menu.refs["bouton_play_text"], "PLAY", "38px", "#f4f8ff")
 
@@ -170,7 +170,7 @@ let createMenu = () => {
   }, [0,8.045,8.01])
   addToScreen("principal", menu.refs["bouton_credits"])
   makeButtonMesh(menu.refs["bouton_credits"], "bouton_credits")
-  menu.refs["bouton_credits_text"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,8.447,7.85])
+  menu.refs["bouton_credits_text"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,7.856,7.85])
   addToScreen("principal", menu.refs["bouton_credits_text"])
   addLabel(menu.refs["bouton_credits_text"], "CREDITS", "36px", "#f4f8ff")
 
@@ -190,7 +190,7 @@ let createMenu = () => {
     emissiveColor: [4,9,18]
   }, [0,7.375,8.55])
   addToScreen("credits", menu.refs["panneau_credits"])
-  menu.refs["panneau_credits_text"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,10.058,8.39])
+  menu.refs["panneau_credits_text"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,9.433,8.39])
   addToScreen("credits", menu.refs["panneau_credits_text"])
   addLabel(menu.refs["panneau_credits_text"], "Placeholder", "44px", "#edf5ff")
 
@@ -203,12 +203,12 @@ let createMenu = () => {
   addToScreen("credits", menu.refs["accent_credits"])
 
   // Texte : Texte crédits 1
-  menu.refs["texte_credits_1"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,9.095,8.03])
+  menu.refs["texte_credits_1"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,8.512,8.03])
   addToScreen("credits", menu.refs["texte_credits_1"])
   addLabel(menu.refs["texte_credits_1"], "Merci de jouer !", "34px", "#d7e6f7")
 
   // Texte : Texte crédits 2
-  menu.refs["texte_credits_2"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,8.684,7.85])
+  menu.refs["texte_credits_2"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,8.135,7.85])
   addToScreen("credits", menu.refs["texte_credits_2"])
   addLabel(menu.refs["texte_credits_2"], "Menu créé avec Bloxd UI Editor", "26px", "#9db8d6")
 
@@ -227,7 +227,7 @@ let createMenu = () => {
   }, [0,7.585,7.83])
   addToScreen("credits", menu.refs["bouton_back"])
   makeButtonMesh(menu.refs["bouton_back"], "bouton_back")
-  menu.refs["bouton_back_text"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,7.837,7.67])
+  menu.refs["bouton_back_text"] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [0,7.279,7.67])
   addToScreen("credits", menu.refs["bouton_back_text"])
   addLabel(menu.refs["bouton_back_text"], "BACK", "28px", "#f4f8ff")
 };

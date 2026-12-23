@@ -76,9 +76,12 @@ C'est le moyen le plus rapide de valider un parcours menu complet avant d'ouvrir
 
 Caméra (position et point visé), position du joueur pendant le menu, position de spawn,
 FOV, transitions, HUD masqué ou non, plan de l'UI (centre Y, profondeur Z) et
-**correction verticale des textes** : les nametags Bloxd s'affichent un peu plus bas que
-leur position, le code généré relève donc les textes (proportionnellement à la police,
-0,05 unité à 38 px par défaut) pour un rendu centré verticalement comme dans l'aperçu.
+**correction verticale des textes** : les nametags Bloxd flottent environ 0,5 unité au-dessus
+de la position de leur mesh (mesuré en jeu : ligne de base ~0,5 unité au-dessus du centre visé),
+le code généré place donc les meshes en dessous de la position voulue (réglage négatif,
+−0,55 unité à 38 px par défaut, presque fixe quelle que soit la police) pour un rendu centré
+verticalement comme dans l'aperçu. Les anciennes valeurs par défaut (+0,13 puis +0,05, qui
+mettaient les textes trop haut) sont migrées automatiquement à l'import/connexion.
 Les valeurs par défaut reproduisent celles de l'exemple (`camera [0,9,0]`, `lookAt [0,9,8]`, etc.).
 
 ### Templates

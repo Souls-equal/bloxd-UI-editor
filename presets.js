@@ -82,7 +82,7 @@
       fov: 65,
       blendMs: 700,
       hideHud: true,
-      textLift: 0.05
+      textLift: -0.55
     };
   }
 
@@ -110,7 +110,7 @@
 
     return {
       app: "bloxd-ui-editor",
-      version: 1,
+      version: 3,
       name: "Mon Menu Bloxd",
       settings: defaultSettings(),
       startScreenId: main.id,
@@ -125,7 +125,7 @@
     ];
     return {
       app: "bloxd-ui-editor",
-      version: 1,
+      version: 3,
       name: "Nouveau projet",
       settings: defaultSettings(),
       startScreenId: s.id,
@@ -204,13 +204,20 @@
         if (Object.prototype.hasOwnProperty.call(p.settings, k)) out.settings[k] = p.settings[k];
       }
     }
-    // v2 : les meshes Box Bloxd ont leur origine en bas du mesh (cf. codegen) ;
-    // la compensation verticale des textes n'a plus besoin d'être aussi forte.
+    // v2 : les meshes Box Bloxd ont leur origine en bas du mesh (cf. codegen).
+    // v3 : mesure en jeu (capture « Infos » / « Exit ») — le nametag Bloxd flotte
+    // environ 0,5 unité au-dessus de la position de son mesh ; les anciennes
+    // compensations positives (+0,13 puis +0,05) mettaient donc les textes trop
+    // haut. On place désormais les meshes en dessous (valeur négative).
     var inVersion = parseInt(p.version, 10) || 1;
     out.version = Math.max(1, inVersion);
     if (inVersion < 2) {
       out.version = 2;
       if (out.settings.textLift === 0.13) out.settings.textLift = 0.05;
+    }
+    if (inVersion < 3) {
+      out.version = 3;
+      if (out.settings.textLift === 0.05 || out.settings.textLift === 0.13) out.settings.textLift = -0.55;
     }
     ["camera", "lookAt", "playerPos", "spawnPos"].forEach(function (key) {
       var v = out.settings[key];
