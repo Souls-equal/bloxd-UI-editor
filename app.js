@@ -1361,6 +1361,11 @@
       html += '<option value="' + esc(s.id) + '"' + (project.startScreenId === s.id ? " selected" : "") + '>' + esc(s.name) + '</option>';
     });
     html += '</select></div>';
+    html += '<div class="field"><label>Style de rendu du code généré</label><select class="select-input" data-proj-field="renderStyle">';
+    html += '<option value="boxes"' + (st.renderStyle === "textboxes" ? "" : " selected") + '>Boîtes 3D (meshes Box portés par carriers)</option>';
+    html += '<option value="textboxes"' + (st.renderStyle === "textboxes" ? " selected" : "") + '>Boîtes texte (multilineTextBox, style Knight Fall)</option>';
+    html += '</select></div>';
+    html += '<p class="sub-note">Le style « Boîtes texte » dessine chaque panneau/bouton avec un <code>multilineTextBox</code> sur une ancre invisible : aucun mesh Box (1 ancre minuscule par boîte). La correction verticale des textes ci-dessous ne concerne que le style Boîtes 3D (nametags).</p>';
     html += '<p class="sub-note">Ces réglages correspondent aux valeurs Bloxd de ton menu d’origine : caméra fixe, joueur figé devant l’UI, puis téléporté au lancement.</p>';
     html += '</div>';
 
@@ -1413,6 +1418,8 @@
       } else if (pf === "startScreenId") {
         project.startScreenId = t.value;
         renderScreenTabs();
+      } else if (pf === "renderStyle") {
+        project.settings.renderStyle = (t.value === "textboxes" ? "textboxes" : "boxes");
       } else {
         project.settings[pf] = num(t.value, 0);
       }
@@ -1561,13 +1568,14 @@
   function appendTemplate(kind) {
     var screens = presets.createTemplateScreens(kind, project.startScreenId);
     if (!screens.length) return;
+    if (kind === "knight") project.settings.renderStyle = "textboxes";
     screens.forEach(function (s) {
       s.name = uniqueScreenName(s.name);
       project.screens.push(s);
     });
     commit();
     selectScreen(screens[0].id);
-    toast("Écran ajouté au projet");
+    toast(kind === "knight" ? "Menu Knight Fall ajouté (style boîtes texte activé)" : "Écran ajouté au projet");
   }
 
   /* ---------------- Modale de code ---------------- */

@@ -5,7 +5,7 @@ Un éditeur visuel pour créer des **menus / UIs custom illimités** sur Bloxd, 
 Tu places des panneaux, boutons, textes et barres décoratives sur un aperçu (glisser-déposer, redimensionnement,
 propriétés de style et de position), tu organises autant d'**écrans** que tu veux, tu définis les actions des boutons —
 puis l'éditeur génère le code JavaScript Bloxd complet, basé sur les mêmes APIs que le menu manuel classique
-(`attemptCreateMeshEntity`, `nameTagInfo`, caméra fixe `gameCamera`, raycast du curseur…), prêt à coller dans ton bloc `//s`.
+(`attemptCreateMeshEntity`, `nameTagInfo`/`multilineTextBox`, caméra fixe `gameCamera`, raycast du curseur…), prêt à coller dans ton bloc `//s`.
 
 ## Démarrage rapide
 
@@ -88,6 +88,7 @@ Les valeurs par défaut reproduisent celles de l'exemple (`camera [0,9,0]`, `loo
 
 - **Menu exemple** — recrée PLAY / CREDITS de l'exemple fourni.
 - **Boutique**, **Paramètres**, **Pause** — écrans prêts à l'emploi, ajoutés à ton projet courant.
+- **Knight Fall** — menu complet façon « KNIGHT FALL » (blason, colonne de boutons, fenêtres Locations/Settings/How to play/Credits) ; active automatiquement le style de rendu **Boîtes texte**.
 
 ### Sauvegarde
 
@@ -131,9 +132,10 @@ et que la validation détecte les cibles supprimées.
 ## Notes techniques
 
 - **Limite de meshes** : toutes les boîtes (panneaux, boutons, décors) sont portées par des **carriers Person** via la bibliothèque `meshCreate` incluse dans le code généré (6 meshes attachés par carrier, une clé par écran, anciens carriers nettoyés au démarrage) — jusqu'à ~6× plus de boîtes sous la limite d'entités Bloxd. Si la création d'un carrier échoue, repli automatique en mesh simple.
+- **Style « Boîtes texte »** (onglet Projet → « Style de rendu du code généré », ou template Knight Fall) : chaque panneau/bouton/décor/texte devient un `multilineTextBox` sur ancre Person invisible (`size: 0.000001`, `sleeping`) — **aucun mesh Box** n'est créé, une ancre minuscule par boîte (ids nettoyés au démarrage via la lobby DB). Le contenu (espaces + caractères de hauteur) est dimensionné pour remplir la boîte, fond coloré compris ; le survol se colore au tick et les clics sont résolus par la direction de visée (`playerFacing: "cursor"`). C'est la technique du script KNIGHT FALL fourni — visuellement identique, sans les boîtes 3D.
 - **Origine des meshes Box** : dans Bloxd, la position d'un mesh simple correspond au **bas** de la boîte (vérifié en jeu : un panneau placé à y = 9 a son bord inférieur à y = 9 et monte sur toute sa hauteur). Les boîtes portées par un carrier sont attachées par leur centre : le générateur passe donc le centre, et le repli en mesh simple recalcule le bas (`centre − hauteur/2`) dans `makeMesh`.
 - **Clics** : la détection utilise en priorité les coordonnées précises du clic fournies par Bloxd (`x, y, z` des événements), directement ou projetées sur le plan du bouton — car la direction de visée (`getPlayerFacingInfo`) ne suit pas toujours le curseur en caméra fixe, ce qui ratait les boutons excentrés. Le mesh touché (`targetEId`) et la visée servent de replis — indispensable avec les carriers, dont l'entité est partagée entre plusieurs boîtes : ce sont les coordonnées du clic qui identifient le bouton exact.
 - **Échelle réelle** : avec FOV 65 (vertical), la caméra fixe à ~8 unités du plan voit environ **10,2 unités de haut × 18 de large** (16:9), pas le cadre 11 × 6,2 de l'éditeur. L'aperçu joueur projette avec ce vrai FOV, et la validation signale les éléments qui sortent de la zone réellement visible.
-- Les textes sont des meshes quasi ponctuels simples portant un `nameTagInfo` transparent, comme dans l'exemple (un par texte : `nameTagInfo` se règle par entité, ils ne sont donc pas portés par un carrier).
+- Les textes sont des meshes quasi ponctuels simples portant un `nameTagInfo` transparent, comme dans l'exemple (un par texte : `nameTagInfo` se règle par entité, ils ne sont donc pas portés par un carrier). En style Boîtes texte, ils sont intégrés au `multilineTextBox` de leur boîte (ou de leur propre ancre, fond transparent).
 - La superposition est gérée par la profondeur Z : les éléments récents (premier plan) sont placés plus près de la caméra.
 - Aucune dépendance externe : HTML/CSS/JS vanilla.

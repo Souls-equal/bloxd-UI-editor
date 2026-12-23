@@ -224,6 +224,120 @@ function meshRefreshAll() {
     }
 }`;
 
+  function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function vUnit(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  function vCross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+
+  // Moteur « boîtes texte » (multilineTextBox sur ancres invisibles, style
+  // Knight Fall) : recopié dans le code généré quand renderStyle vaut
+  // "textboxes". Aucun mesh Box dans ce mode.
+  var TB_ENGINE = `// ----- Moteur boites texte : multilineTextBox sur ancres Person invisibles -----
+// Chaque boite (panneau, bouton, decor, texte) est une ancre minuscule portant
+// un multilineTextBox : le fond colore dessine la boite, le contenu (espaces +
+// caracteres de hauteur) est dimensionne pour remplir la boite. Aucun mesh Box.
+const tbRef = 3, tbPx = 1 / 320, tbRightOffset = 0.6, tbUpOffset = 2.1
+let tbUnit = (a) => { let l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l] }
+let tbAdd = (a, b, k) => [a[0] + b[0] * (k || 1), a[1] + b[1] * (k || 1), a[2] + b[2] * (k || 1)]
+menu.tbEye = menu.camera.slice()
+menu.tbF = tbUnit([menu.lookAt[0] - menu.camera[0], menu.lookAt[1] - menu.camera[1], menu.lookAt[2] - menu.camera[2]])
+menu.tbR = tbUnit([menu.tbF[2], 0, -menu.tbF[0]])
+menu.tbU = [menu.tbF[1] * menu.tbR[2] - menu.tbF[2] * menu.tbR[1], menu.tbF[2] * menu.tbR[0] - menu.tbF[0] * menu.tbR[2], menu.tbF[0] * menu.tbR[1] - menu.tbF[1] * menu.tbR[0]]
+let tbMiddle = (b) => {
+  let k = b.d / tbRef
+  return tbAdd(tbAdd(tbAdd(menu.tbEye, menu.tbF, b.d), menu.tbR, b.x * k * tbPx), menu.tbU, b.y * k * tbPx)
+}
+let tbPlace = (b) => {
+  let k = b.d / tbRef, c = tbMiddle(b)
+  let leg = tbRightOffset + (b.w * k * tbPx) / 2
+  let dx = c[0] - menu.tbEye[0], dz = c[2] - menu.tbEye[2], far = Math.max(Math.hypot(dx, dz), leg)
+  let yaw = Math.atan2(dx, dz) - Math.asin(leg / far), reach = Math.sqrt(far * far - leg * leg)
+  return [menu.tbEye[0] + Math.sin(yaw) * reach, c[1] - tbUpOffset + (b.h * k * tbPx) / 2, menu.tbEye[2] + Math.cos(yaw) * reach].map((v) => Math.round(v * 1000) / 1000)
+}
+let tbSizeOf = (v) => Math.round(v * 100) / 100 + "px"
+let tbSpaces = (n, s) => ({ str: " ".repeat(n), style: { fontSize: tbSizeOf(s) } })
+let tbTall = (s) => ({ str: "\\u200b", style: { fontSize: tbSizeOf(s) } })
+let tbGap = (wide, cap) => { let n = Math.ceil(wide / (0.6 * cap)); return wide > 0.5 ? [tbSpaces(n, wide / (0.6 * n))] : [] }
+let tbInked = (line, f) => line.map((e) => ({ str: e[0], style: { color: e[1], fontSize: tbSizeOf(f) } }))
+let tbChars = (line) => line.reduce((n, e) => n + e[0].length, 0)
+let tbContent = (b) => {
+  let k = b.d / tbRef, w = b.w * k, h = b.h * k, f = (b.size || 30) * k
+  let room = w - 90
+  if (!b.lines) return (room > 0.5 ? [tbSpaces(31, room / 18.6)] : []).concat(tbTall(h - 52))
+  if (b.lines.length === 1) {
+    let wide = 0.6 * f * tbChars(b.lines[0])
+    let lead = w / 2 - 15 - wide / 2
+    let base = h / 2 + 0.36 * f - (b.dy || 0) * k
+    let two = base <= h - 67 && base - 16 >= f
+    let cap = Math.max(f * 0.8, two ? base - 16 : h - 52)
+    let line = tbGap(lead, cap).concat(tbInked(b.lines[0], f), tbGap(room - lead - wide, cap), tbTall(cap))
+    return two ? line.concat({ str: "\\n" }, tbTall(Math.max(0, h - 82 - cap))) : line
+  }
+  let first = f + Math.max(0, h - 22 - b.lines.length * (f + 30))
+  let out = []
+  b.lines.forEach((line, i) => {
+    if (i) out.push({ str: "\\n" })
+    let pad = b.centerLines ? Math.max(0, (room - 0.6 * f * tbChars(line)) / 2) : 25
+    out = out.concat(tbGap(pad, f), tbInked(line, f))
+    if (!i) out = out.concat(tbGap(Math.max(0, room - pad - 0.6 * f * tbChars(line)), f), tbTall(first))
+  })
+  return out
+}
+let tbBoxObj = (b, bg) => ({ content: tbContent(b), backgroundColor: bg || b.bg, visibleThroughWalls: true })
+let makeTbBox = (b) => {
+  let e = api.attemptCreateMeshEntity("Person", { size: 0.000001, pose: "sleeping" }, "", { doPhysics: false })
+  if (!e) return null
+  api.setTargetedPlayerSettingForEveryone(e, "canSee", false, true)
+  api.setPosition(e, tbPlace(b))
+  b.eid = e
+  menu.tbBoxes.push(b)
+  menu.allMeshes.push(e)
+  menu.tbIds.push(e)
+  menu.tbIdsChanged = true
+  return e
+}
+let tbLighten = (hex, f) => {
+  let m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""))
+  if (!m) return hex
+  let n = parseInt(m[1], 16)
+  let chan = (v) => Math.min(255, Math.round(v * f)).toString(16).padStart(2, "0")
+  return "#" + chan((n >> 16) & 255) + chan((n >> 8) & 255) + chan(n & 255)
+}
+let tbPaint = (p, b, hot) => {
+  let bg = b.bg
+  if (hot) bg = b.role === "border" ? "#ffffff" : tbLighten(b.bg, 1.45)
+  api.setOtherEntitySetting(p, b.eid, "multilineTextBox", tbBoxObj(b, bg))
+}
+let tbQueueClick = (p, targetEId) => {
+  if (!menu.active[p]) return
+  menu.tbPending[p] = { at: menu.tbTick + 2, target: targetEId }
+}
+let tbResolvePending = (p) => {
+  let pend = menu.tbPending[p]
+  if (!pend || menu.tbTick < pend.at) return
+  delete menu.tbPending[p]
+  let info = api.getPlayerFacingInfo(p)
+  if (info && info.dir) {
+    let o = info.camPos || menu.camera
+    let hit = [o[0] + info.dir[0] * 50, o[1] + info.dir[1] * 50, o[2] + info.dir[2] * 50]
+    let key = raycastMenu(p, hit[0], hit[1], hit[2])
+    if (key) { activateAction(p, key); return }
+  }
+  if (pend.target !== null && pend.target !== undefined) {
+    let key = menu.buttons[entityIdOf(pend.target)]
+    if (key) activateAction(p, key)
+  }
+}
+let tbHover = (p) => {
+  if (menu.tbTick % 2) return
+  let key = raycastMenu(p)
+  if (key === menu.hover[p]) return
+  let old = menu.hover[p]
+  menu.hover[p] = key
+  menu.tbBoxes.forEach((b) => { if (b.btn && (b.btn === old || b.btn === key)) tbPaint(p, b, b.btn === key) })
+}
+let tbTickPlayer = (p) => { tbResolvePending(p); tbHover(p) }`;
+
   function uniqueKey(base, used) {
     var key = base, i = 2;
     while (used[key]) { key = base + "_" + i; i++; }
@@ -333,6 +447,43 @@ function meshRefreshAll() {
       return textLift * (0.8 + 0.2 * ratio);
     }
 
+    // Mode « boîtes texte » (renderStyle: "textboxes") : les boîtes sont dessinées
+    // par des multilineTextBox sur ancres invisibles (style Knight Fall), sans
+    // meshes Box. Conversion des coordonnées éditeur (unités monde au plan de
+    // l'UI) vers le système du moteur généré (pixels à la profondeur réf. 3).
+    var tbStyle = settings.renderStyle === "textboxes";
+    var tbEye = camera.slice();
+    var tbF = vUnit(vSub(lookAt, camera));
+    var tbR = vUnit([tbF[2], 0, -tbF[0]]);
+    var tbU = vCross(tbF, tbR);
+    function tbConvert(center, wWorld, hWorld) {
+      var rel = vSub(center, tbEye);
+      var d = vDot(rel, tbF);
+      if (!(d > 0.1)) d = Math.max(1, Math.abs(planeZ - camera[2]) || 8);
+      var factor = 960 / d; // 3 / (d * (1/320))
+      return { x: vDot(rel, tbR) * factor, y: vDot(rel, tbU) * factor, w: wWorld * factor, h: hWorld * factor, d: d, factor: factor };
+    }
+    function tbSizeFor(labelSize, d) {
+      // Proportionnel à l'aperçu éditeur (labelFontPx ≈ taille × 0,011 × échelle)
+      return Math.round(((parseFloat(labelSize) || 38) * 10.56 / d) * 100) / 100;
+    }
+    function tbLinesOf(label, color) {
+      return String(label || "").split("\n").map(function (l) { return [[l, color]]; });
+    }
+    function emitTbBox(refKey, conv, o) {
+      var parts = [];
+      parts.push("screen: " + jsStr(o.screen));
+      parts.push("role: " + jsStr(o.role));
+      parts.push("btn: " + (o.btn ? jsStr(o.btn) : "null"));
+      parts.push("x: " + fmt(conv.x) + ", y: " + fmt(conv.y) + ", w: " + fmt(conv.w) + ", h: " + fmt(conv.h) + ", d: " + fmt(conv.d));
+      parts.push("bg: " + jsStr(o.bg));
+      if (o.size) parts.push("size: " + fmt(o.size));
+      if (o.dy) parts.push("dy: " + fmt(o.dy));
+      if (o.lines && o.lines.length) parts.push("lines: " + JSON.stringify(o.lines));
+      if (o.centerLines) parts.push("centerLines: true");
+      out.push("  menu.refs[" + jsStr(refKey) + "] = makeTbBox({ " + parts.join(", ") + " })");
+    }
+
     var screens = project.screens || [];
     var screenById = {};
     screens.forEach(function (s) { screenById[s.id] = s; });
@@ -423,13 +574,19 @@ function meshRefreshAll() {
     out.push("//  Colle ce code dans un bloc de script Bloxd (//s).");
     out.push("//  Les boutons reconnaissent: aller a un ecran, demarrer,");
     out.push("//  ou du code personnalise (cherche \"Code personnalise\").");
-    out.push("//  Textes : meshes decales de " + fmt(textLift) + " unites a 38px");
-    out.push("//  (les nametags Bloxd flottent au-dessus de leur mesh, voir menu.textLift).");
+    if (tbStyle) {
+      out.push("//  Style boites texte : chaque panneau/bouton/decor/texte est dessine");
+      out.push("//  par un multilineTextBox sur ancre Person invisible (aucun mesh Box,");
+      out.push("//  une ancre minuscule par boite). Survol et clics par visee du curseur.");
+    } else {
+      out.push("//  Textes : meshes decales de " + fmt(textLift) + " unites a 38px");
+      out.push("//  (les nametags Bloxd flottent au-dessus de leur mesh, voir menu.textLift).");
       out.push("//  Meshes Box : dans Bloxd, la position correspond au bas du mesh,");
       out.push("//  les Y des boites sont donc decales de -hauteur/2 (centrage editeur).");
-    out.push("//  Meshes Box portes par des carriers Person (bibliotheque meshCreate");
-    out.push("//  ci-dessous : 6 meshes par carrier, une cle par ecran) pour rester");
-    out.push("//  sous la limite de meshes Bloxd. Les textes restent des meshes simples.");
+      out.push("//  Meshes Box portes par des carriers Person (bibliotheque meshCreate");
+      out.push("//  ci-dessous : 6 meshes par carrier, une cle par ecran) pour rester");
+      out.push("//  sous la limite de meshes Bloxd. Les textes restent des meshes simples.");
+    }
     out.push("// ============================================================");
     out.push("");
     out.push("let menu = {");
@@ -452,7 +609,13 @@ function meshRefreshAll() {
     out.push("  allMeshes: [],");
     out.push("  active: {},");
     out.push("  screen: {},");
-    out.push("  lastClick: {}");
+    out.push("  lastClick: {},");
+    out.push("  tbBoxes: [],");
+    out.push("  tbIds: [],");
+    out.push("  tbIdsChanged: false,");
+    out.push("  tbTick: 0,");
+    out.push("  tbPending: {},");
+    out.push("  hover: {}");
     out.push("};");
     out.push("");
     out.push("// ----- Bibliotheque carriers : 6 meshes portes par carrier Person -----");
@@ -492,6 +655,10 @@ function meshRefreshAll() {
     out.push("  return id === undefined ? null : id;");
     out.push("};");
     out.push("");
+    if (tbStyle) {
+      TB_ENGINE.split("\n").forEach(function (line) { out.push(line); });
+      out.push("");
+    }
     out.push("let setLabel = (id, str, size, color) => {");
     out.push("  if (id === null) return");
     out.push("  api.setTargetedPlayerSettingForEveryone(id, \"nameTagInfo\", {");
@@ -542,16 +709,25 @@ function meshRefreshAll() {
     out.push("  }");
     out.push("};");
     out.push("");
-    out.push("let applyLabels = (p) => {");
-    out.push("  for (let i = 0; i < menu.labels.length; i++) {");
-    out.push("    let l = menu.labels[i]");
-    out.push("    api.setOtherEntitySetting(p, l[0], \"nameTagInfo\", {");
-    out.push("      content: [{ str: l[1], style: { fontSize: l[2], fontWeight: \"bold\", color: l[3] } }],");
-    out.push("      backgroundColor: \"#00000000\",");
-    out.push("      minLighting: 1");
-    out.push("    })");
-    out.push("  }");
-    out.push("};");
+    if (tbStyle) {
+      out.push("let applyLabels = (p) => {");
+      out.push("  for (let i = 0; i < menu.tbBoxes.length; i++) {");
+      out.push("    let b = menu.tbBoxes[i]");
+      out.push("    api.setOtherEntitySetting(p, b.eid, \"multilineTextBox\", tbBoxObj(b))");
+      out.push("  }");
+      out.push("};");
+    } else {
+      out.push("let applyLabels = (p) => {");
+      out.push("  for (let i = 0; i < menu.labels.length; i++) {");
+      out.push("    let l = menu.labels[i]");
+      out.push("    api.setOtherEntitySetting(p, l[0], \"nameTagInfo\", {");
+      out.push("      content: [{ str: l[1], style: { fontSize: l[2], fontWeight: \"bold\", color: l[3] } }],");
+      out.push("      backgroundColor: \"#00000000\",");
+      out.push("      minLighting: 1");
+      out.push("    })");
+      out.push("  }");
+      out.push("};");
+    }
     out.push("");
     out.push("let syncPlayerVisibility = () => {");
     out.push("  let ids = api.getPlayerIds()");
@@ -565,10 +741,22 @@ function meshRefreshAll() {
     out.push("};");
     out.push("");
     out.push("let cleanMenu = () => {");
-    out.push("  // Anciens carriers de cette UI (supprimes avant recreation)");
-    screens.forEach(function (s) {
-      out.push("  try { meshDeleteKey(" + jsStr("bloxd-ui-" + screenKeyById[s.id]) + ") } catch (e) {}");
-    });
+    if (tbStyle) {
+      out.push("  // Anciennes ancres de cette UI (ids memorises en lobby DB au tick)");
+      out.push("  try {");
+      out.push("    let oldTbIds = api.getLobbyDbValue(\"tbuiIds\")");
+      out.push("    if (oldTbIds) {");
+      out.push("      let parsed = typeof oldTbIds === \"string\" ? JSON.parse(oldTbIds) : oldTbIds");
+      out.push("      for (let i = 0; i < parsed.length; i++) { try { api.deleteMeshEntity(parsed[i]) } catch (e) {} }");
+      out.push("      api.deleteLobbyDbValue(\"tbuiIds\")");
+      out.push("    }");
+      out.push("  } catch (e) {}");
+    } else {
+      out.push("  // Anciens carriers de cette UI (supprimes avant recreation)");
+      screens.forEach(function (s) {
+        out.push("  try { meshDeleteKey(" + jsStr("bloxd-ui-" + screenKeyById[s.id]) + ") } catch (e) {}");
+      });
+    }
     out.push("  let ids = api.getEntitiesInRect([" + fmt(minX) + "," + fmt(minY) + "," + fmt(planeZ - 1.2) + "],[" + fmt(maxX) + "," + fmt(maxY) + "," + fmt(planeZ + 1.2) + "])");
     out.push("  for (let i = 0; i < ids.length; i++) api.deleteMeshEntity(ids[i])");
     out.push("};");
@@ -593,6 +781,13 @@ function meshRefreshAll() {
         out.push("  // " + typeLabel + " : " + String(el.name || key).replace(/\n/g, " "));
 
         if (el.type === "text") {
+          if (tbStyle) {
+            var convT = tbConvert([el.x, planeY + el.y + (el.labelOffsetY || 0), zText], el.w, el.h);
+            var linesT = tbLinesOf(el.label || "", el.labelColor || "#f4f8ff");
+            emitTbBox(key, convT, { screen: sKey, role: "text", btn: null, bg: "#00000000", size: tbSizeFor(el.labelSize, convT.d), lines: linesT[0][0][0] ? linesT : null, centerLines: linesT.length > 1 });
+            out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key) + "])");
+            return;
+          }
           var tp = worldPos(el, (el.labelOffsetY || 0) + liftFor(el.labelSize));
           out.push("  menu.refs[" + jsStr(key) + "] = makeLabelMesh([" + tp[0] + "," + tp[1] + "," + fmt(zText) + "])");
           out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key) + "])");
@@ -604,6 +799,28 @@ function meshRefreshAll() {
         var fillW = Math.max(0.02, el.w - borderSize * 2);
         var fillH = Math.max(0.02, el.h - borderSize * 2);
         var depth = Math.max(0.01, parseFloat(el.depth) || 0.1);
+
+        if (tbStyle) {
+          var isBtn = el.type === "button";
+          var lblTxt = String(el.label || "").trim();
+          var lblLines = lblTxt ? tbLinesOf(el.label, el.labelColor || "#f4f8ff") : null;
+          if (borderSize > 0) {
+            var convB = tbConvert([el.x, planeY + el.y, zBorder], el.w, el.h);
+            emitTbBox(key + "_border", convB, { screen: sKey, role: "border", btn: isBtn ? key : null, bg: el.borderColor });
+            out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key + "_border") + "])");
+            if (isBtn) out.push("  makeButtonMesh(menu.refs[" + jsStr(key + "_border") + "], " + jsStr(key) + ")");
+          }
+          var convF = tbConvert([el.x, planeY + el.y, zFill], fillW, fillH);
+          emitTbBox(key, convF, {
+            screen: sKey, role: "fill", btn: isBtn ? key : null, bg: el.fill,
+            size: lblTxt ? tbSizeFor(el.labelSize, convF.d) : null,
+            dy: lblTxt ? (el.labelOffsetY || 0) * convF.factor : 0,
+            lines: lblLines, centerLines: lblLines && lblLines.length > 1
+          });
+          out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key) + "])");
+          if (isBtn) out.push("  makeButtonMesh(menu.refs[" + jsStr(key) + "], " + jsStr(key) + ")");
+          return;
+        }
 
         if (borderSize > 0) {
           out.push("  menu.refs[" + jsStr(key + "_border") + "] = makeMesh({");
@@ -782,38 +999,48 @@ function meshRefreshAll() {
     out.push("onPlayerJoin = (p) => { setupPlayer(p) };");
     out.push("");
     out.push("tick = () => {");
+    if (tbStyle) {
+      out.push("  menu.tbTick++");
+      out.push("  if (menu.tbIdsChanged) {");
+      out.push("    menu.tbIdsChanged = false");
+      out.push("    try { api.setLobbyDbValue(\"tbuiIds\", JSON.stringify(menu.tbIds)) } catch (e) {}");
+      out.push("  }");
+    }
     out.push("  let ids = api.getPlayerIds()");
     out.push("  for (let i = 0; i < ids.length; i++) {");
     out.push("    let p = ids[i]");
     out.push("    if (menu.active[p]) {");
     out.push("      api.setPosition(p, menu.playerPos)");
     out.push("      api.setVelocity(p, 0, 0, 0)");
+    if (tbStyle) out.push("      tbTickPlayer(p)");
     out.push("    }");
     out.push("  }");
     out.push("};");
     out.push("");
     out.push("onPlayerDamagingMeshEntity = (p, e, damage, item) => {");
-    out.push("  if (menu.buttons[e] || menu.carrierButtons[e]) handleClick(p, e)");
+    out.push("  if (menu.buttons[e] || menu.carrierButtons[e]) " + (tbStyle ? "tbQueueClick(p, e)" : "handleClick(p, e)"));
     out.push("};");
     out.push("");
     out.push("onPlayerClick = (p, alt, x, y, z, block, targetEId) => {");
     out.push("  if (alt) return");
-    out.push("  handleClick(p, targetEId, x, y, z)");
+    out.push("  " + (tbStyle ? "tbQueueClick(p, targetEId)" : "handleClick(p, targetEId, x, y, z)"));
     out.push("};");
     out.push("");
     out.push("onPlayerClickUp = (p, alt, x, y, z, block, targetEId) => {");
     out.push("  if (alt) return");
-    out.push("  handleClick(p, targetEId, x, y, z)");
+    out.push("  " + (tbStyle ? "tbQueueClick(p, targetEId)" : "handleClick(p, targetEId, x, y, z)"));
     out.push("};");
     out.push("");
     out.push("onPlayerAltAction = (p, x, y, z, block, targetEId) => {");
-    out.push("  handleClick(p, targetEId, x, y, z)");
+    out.push("  " + (tbStyle ? "tbQueueClick(p, targetEId)" : "handleClick(p, targetEId, x, y, z)"));
     out.push("};");
     out.push("");
     out.push("onPlayerLeave = (p) => {");
     out.push("  delete menu.active[p]");
     out.push("  delete menu.screen[p]");
     out.push("  delete menu.lastClick[p]");
+    out.push("  delete menu.tbPending[p]");
+    out.push("  delete menu.hover[p]");
     out.push("};");
     out.push("");
     out.push("cleanMenu()");
