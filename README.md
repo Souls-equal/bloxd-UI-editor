@@ -58,6 +58,8 @@ rend le clic tolérant grâce au raycast du curseur.
 Le bouton **▶ Aperçu joueur** (en haut) lance une simulation de ce que verra un joueur dans Bloxd :
 
 - tu arrives sur l'écran d'accueil, puis tu **cliques les boutons** (zone élargie incluse) pour tester la navigation entre écrans, avec la transition de la caméra ;
+- **caméra dynamique** : l'aperçu est projeté depuis les réglages Bloxd du projet (position, point visé, FOV) et **suit ta souris** avec un léger parallax entre les plans — comme le `playerFacing: "cursor"` en jeu. Les éléments ont une petite animation d'entrée à chaque changement d'écran, et un bouton s'enfonce visiblement quand on appuie dessus ;
+- **▶ Démo auto** : l'aperçu clique les boutons tout seul (il privilégie les navigations entre écrans) pour dérouler ton parcours complet sans rien faire — un clic manuel l'arrête ;
 - les actions **Démarrer la partie** affichent une fausse vue de jeu (spawn, HUD restauré) avec un retour au menu pour continuer le test ;
 - les actions **Code personnalisé** sont réellement exécutées dans le navigateur avec un faux `api` : les `api.log()` et les autres appels (`setPosition`, `setClientOption`…) apparaissent dans la **console joueur** affichée sous l'aperçu ;
 - `↺ Recommencer` (ou touche `R`) relance la simulation, `Échap` ou « Quitter l'aperçu » revient à l'édition.

@@ -53,6 +53,12 @@
   var playerTransitionTimer = null;
   var playerLogEntries = [];
   var PLAYER_ID = "joueur-test";
+  var playerMouseX = 0, playerMouseY = 0;
+  var playerMouseTX = 0, playerMouseTY = 0;
+  var playerAnimFrame = null;
+  var playerAuto = false;
+  var playerAutoTimer = null;
+  var playerAutoIndex = 0;
   var scale = 80;
   var dragging = null;
   var history = [];
@@ -192,6 +198,12 @@
     if (isSelected) node.classList.add("is-selected");
     if (isGhost) node.classList.add("is-ghost");
     if (isPlayer && el.type === "button") node.classList.add("is-player-button");
+    if (isPlayer) {
+      node.classList.add("is-player");
+      node.dataset.px = el.x;
+      node.dataset.py = el.y;
+      node.dataset.pz = round3(num((project.settings || {}).planeZ, 8) + 0.55 - index * 0.18);
+    }
     var outside = Math.abs(el.x) + el.w / 2 > VIEW_W / 2 + 0.01 ||
                   Math.abs(el.y) + el.h / 2 > VIEW_H / 2 + 0.01;
     if (outside && !isGhost && !isPlayer) node.classList.add("is-outside");
@@ -212,6 +224,7 @@
       t.style.color = el.labelColor || "#f4f8ff";
       t.style.fontSize = labelFontPx(el) + "px";
       t.style.fontWeight = el.labelBold === false ? "400" : "800";
+      if (isPlayer) t.style.animationDelay = (index * 45) + "ms";
       node.appendChild(t);
       return node;
     }
@@ -221,6 +234,7 @@
     var pad = el.borderEnabled ? num(el.borderSize, 0) * scale : 0;
     wrap.style.background = el.borderEnabled ? (el.borderColor || "#273e5e") : "transparent";
     wrap.style.padding = pad + "px";
+    if (isPlayer) wrap.style.animationDelay = (index * 45) + "ms";
     var fill = document.createElement("div");
     fill.className = "el-fill";
     fill.style.background = el.fill || "#0c1b33";
@@ -237,6 +251,7 @@
       lab.style.color = el.labelColor || "#f4f8ff";
       lab.style.fontSize = labelFontPx(el) + "px";
       lab.style.fontWeight = el.labelBold === false ? "400" : "800";
+      if (isPlayer) lab.style.animationDelay = (index * 45) + "ms";
       node.appendChild(lab);
     }
 
@@ -285,6 +300,7 @@
         (scr ? scr.elements : []).forEach(function (el, i) {
           layer.appendChild(buildElementNode(el, i, false, { player: true }));
         });
+        if (scr && scr.elements.length) applyPlayerPerspective();
       }
       $("#emptyHint").hidden = true;
       var showGame = playerStarted;
@@ -340,7 +356,14 @@
   function applySnap(v) { return snapEnabled ? round3(snapVal(v)) : round3(v); }
 
   function onCanvasPointerDown(e) {
-    if (playerMode) return; // en mode joueur, les clics sont gérés par onCanvasClick
+    if (playerMode) {
+      var pz = e.target.closest ? e.target.closest(".player-click-zone") : null;
+      if (pz) {
+        var pel = pz.closest(".el");
+        if (pel) pel.classList.add("is-pressed");
+      }
+      return;
+    }
     if (e.pointerType === "mouse" && e.button !== 0) return;
     var node = e.target.closest ? e.target.closest(".el") : null;
     if (!node || node.classList.contains("is-ghost")) {
@@ -390,6 +413,7 @@
   }
 
   function onPointerUp() {
+    $$(".el.is-pressed").forEach(function (n) { n.classList.remove("is-pressed"); });
     if (!dragging) return;
     var wasMoved = dragging.moved;
     dragging = null;
@@ -501,6 +525,7 @@
   }
 
   function playerStartGame() {
+    if (playerAuto) setPlayerAuto(false, true);
     playerStarted = true;
     var spawn = ((project.settings || {}).spawnPos || []).join(", ");
     playerLog("Démarrage de la partie — téléport au spawn [" + spawn + "], HUD physique inventaire restaurés.", "action");
@@ -531,6 +556,10 @@
   function onCanvasClick(e) {
     if (!playerMode || playerStarted) return;
     if (!e.target.closest) return;
+    if (playerAuto) {
+      setPlayerAuto(false, true);
+      playerLog("Démo auto arrêtée — clic manuel.", "info");
+    }
     if (e.target.closest("#playerBackBtn")) return; // géré par son propre bouton
     var zone = e.target.closest(".player-click-zone");
     if (!zone) return;
@@ -544,6 +573,8 @@
   }
 
   function resetPlayerSimulation(announce) {
+    setPlayerAuto(false, true);
+    playerMouseX = playerMouseY = playerMouseTX = playerMouseTY = 0;
     clearTimeout(playerTransitionTimer);
     var layer = $("#elementsLayer");
     if (layer) layer.classList.remove("is-transitioning");
@@ -565,6 +596,8 @@
     $("#playerBar").hidden = !playerMode;
     $("#playerLogPanel").hidden = !playerMode;
     if (playerMode) {
+      setPlayerAuto(false, true);
+      playerMouseX = playerMouseY = playerMouseTX = playerMouseTY = 0;
       clearTimeout(playerTransitionTimer);
       playerScreenId = project.startScreenId;
       playerStarted = false;
@@ -573,11 +606,12 @@
       renderPlayerLog();
       var home = screenById(playerScreenId);
       playerLog("Aperçu joueur démarré — tu arrives sur l’écran d’accueil « " + (home ? home.name : "?") + " ».", "action");
-      playerLog("Clique les boutons (leur zone élargie est prise en compte). Les actions personnalisées s’exécutent avec un faux api qui écrit dans cette console.");
+      playerLog("Clique les boutons (leur zone élargie est prise en compte) et bouge ta souris : la caméra suit ton curseur. Les actions personnalisées s’exécutent avec un faux api qui écrit dans cette console.");
       if (home && !home.elements.some(function (e2) { return e2.type === "button"; })) {
         playerLog("Attention : l’écran d’accueil ne contient aucun bouton.", "error");
       }
     } else {
+      setPlayerAuto(false, true);
       clearTimeout(playerTransitionTimer);
       var layer = $("#elementsLayer");
       if (layer) layer.classList.remove("is-transitioning");
@@ -587,6 +621,147 @@
     // La taille du canevas change avec les panneaux masqués : recalcule après layout.
     if (window.requestAnimationFrame) {
       window.requestAnimationFrame(function () { renderPreview(); });
+    }
+  }
+
+
+  /* --- Caméra dynamique : perspective projetée depuis les réglages Bloxd --- */
+
+  function vecSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function vecDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function vecCross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  }
+  function vecNorm(a) {
+    var len = Math.sqrt(vecDot(a, a));
+    if (!len) return [0, 0, 1];
+    return [a[0] / len, a[1] / len, a[2] / len];
+  }
+
+  /* Projette chaque élément joueur selon la caméra (position, visée, FOV du projet)
+     tournée vers le curseur — comme le `playerFacing: "cursor"` de Bloxd.
+     Léger, sans reconstruction du DOM : on translate/échelonne les nœuds. */
+  function applyPlayerPerspective() {
+    if (!playerMode || playerStarted) return;
+    var settings = project.settings || {};
+    var cam = settings.camera || [0, 9, 0];
+    var look = settings.lookAt || [0, 9, 8];
+    var planeY = num(settings.planeY, 9);
+    var f0 = vecNorm(vecSub(look, cam));
+    var r0 = vecNorm(vecCross([0, 1, 0], f0));
+    if (!vecDot(r0, r0)) r0 = [1, 0, 0];
+    var u0 = vecCross(f0, r0);
+    var yaw = playerMouseX * 0.18;
+    var pitch = -playerMouseY * 0.12;
+    var f = vecNorm([
+      f0[0] + r0[0] * yaw + u0[0] * pitch,
+      f0[1] + r0[1] * yaw + u0[1] * pitch,
+      f0[2] + r0[2] * yaw + u0[2] * pitch
+    ]);
+    var r = vecNorm(vecCross([0, 1, 0], f));
+    if (!vecDot(r, r)) r = r0;
+    var u = vecCross(f, r);
+    var refDepth = vecDot(vecSub(look, cam), f0);
+    if (!(refDepth > 0)) refDepth = 8;
+    var fov = Math.max(20, Math.min(120, num(settings.fov, 65)));
+    var fovFactor = Math.tan(32.5 * Math.PI / 180) / Math.tan(fov / 2 * Math.PI / 180);
+    var focal = scale * refDepth * fovFactor;
+    var centerX = VIEW_W * scale / 2;
+    var centerY = VIEW_H * scale / 2;
+    var nodes = $("#elementsLayer").querySelectorAll(".el.is-player");
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var wx = num(node.dataset.px, 0);
+      var wy = planeY + num(node.dataset.py, 0);
+      var wz = num(node.dataset.pz, num(settings.planeZ, 8));
+      var v = vecSub([wx, wy, wz], cam);
+      var cz = Math.max(0.2, vecDot(v, f));
+      var projX = centerX + (vecDot(v, r) / cz) * focal;
+      var projY = centerY - (vecDot(v, u) / cz) * focal;
+      var baseX = (wx + VIEW_W / 2) * scale;
+      var baseY = (VIEW_H / 2 - num(node.dataset.py, 0)) * scale;
+      var ratio = focal / (cz * scale);
+      node.style.transform =
+        "translate(" + (projX - baseX).toFixed(1) + "px," + (projY - baseY).toFixed(1) + "px)" +
+        " scale(" + ratio.toFixed(4) + ")";
+    }
+  }
+
+  function schedulePlayerPerspective() {
+    if (playerAnimFrame !== null) return;
+    var step = function () {
+      playerAnimFrame = null;
+      var dx = playerMouseTX - playerMouseX;
+      var dy = playerMouseTY - playerMouseY;
+      if (Math.abs(dx) < 0.002 && Math.abs(dy) < 0.002) {
+        playerMouseX = playerMouseTX;
+        playerMouseY = playerMouseTY;
+        applyPlayerPerspective();
+        return;
+      }
+      playerMouseX += dx * 0.16;
+      playerMouseY += dy * 0.16;
+      applyPlayerPerspective();
+      playerAnimFrame = window.requestAnimationFrame(step);
+    };
+    if (window.requestAnimationFrame) playerAnimFrame = window.requestAnimationFrame(step);
+    else { playerMouseX = playerMouseTX; playerMouseY = playerMouseTY; applyPlayerPerspective(); }
+  }
+
+  function onCanvasPointerMovePlayer(e) {
+    if (!playerMode || playerStarted) return;
+    var frame = $("#canvasFrame");
+    var rect = frame.getBoundingClientRect();
+    if (!rect || !rect.width || !rect.height) return;
+    var mx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    var my = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    playerMouseTX = Math.max(-1, Math.min(1, mx));
+    playerMouseTY = Math.max(-1, Math.min(1, my));
+    schedulePlayerPerspective();
+  }
+
+  /* --- Démo automatique : l'aperçu clique les boutons tout seul --- */
+
+  function setPlayerAuto(on, silent) {
+    playerAuto = !!on;
+    var btn = $("#playerAutoBtn");
+    if (btn) {
+      btn.textContent = playerAuto ? "⏸ Démo auto" : "▶ Démo auto";
+      btn.classList.toggle("is-active", playerAuto);
+      btn.setAttribute("aria-pressed", String(playerAuto));
+    }
+    clearTimeout(playerAutoTimer);
+    playerAutoTimer = null;
+    if (playerAuto) {
+      playerLog("Démo auto démarrée — je clique les boutons pour tester ton parcours.", "action");
+      playerAutoStep();
+    } else if (!silent) {
+      playerLog("Démo auto arrêtée.", "info");
+    }
+  }
+
+  function playerAutoStep() {
+    if (!playerAuto || !playerMode) return;
+    if (playerStarted) { setPlayerAuto(false, true); return; }
+    var scr = screenById(playerScreenId) || screenById(project.startScreenId);
+    if (!scr) { setPlayerAuto(false, true); return; }
+    var buttons = scr.elements.filter(function (e2) { return e2.type === "button"; });
+    if (!buttons.length) {
+      var idx = project.screens.indexOf(scr);
+      var next = project.screens[(idx + 1) % project.screens.length];
+      if (next && next.id !== scr.id) playerGoTo(next.id);
+      else { playerLog("Démo auto : aucun autre écran à montrer.", "error"); setPlayerAuto(false, true); return; }
+    } else {
+      var gotos = buttons.filter(function (b) {
+        return b.actionType === "goto" && screenById(b.actionTarget) && b.actionTarget !== scr.id;
+      });
+      var pool = gotos.length ? gotos : buttons;
+      var choice = pool[playerAutoIndex % pool.length];
+      playerAutoIndex++;
+      handlePlayerButton(choice);
+    }
+    if (playerAuto && playerMode && !playerStarted) {
+      playerAutoTimer = setTimeout(playerAutoStep, 1750);
     }
   }
 
@@ -1304,9 +1479,11 @@
       if (node && !node.classList.contains("is-ghost")) selectElement(node.dataset.id, true);
     });
     $("#canvasFrame").addEventListener("click", onCanvasClick);
+    $("#canvasFrame").addEventListener("pointermove", onCanvasPointerMovePlayer);
 
     // Mode aperçu joueur
     $("#playerModeBtn").addEventListener("click", function () { setPlayerMode(!playerMode); });
+    $("#playerAutoBtn").addEventListener("click", function () { setPlayerAuto(!playerAuto); });
     $("#playerExitBtn").addEventListener("click", function () { setPlayerMode(false); });
     $("#playerRestartBtn").addEventListener("click", function () { resetPlayerSimulation(true); });
     $("#playerBackBtn").addEventListener("click", function () {
