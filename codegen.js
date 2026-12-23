@@ -236,7 +236,7 @@ function meshRefreshAll() {
 // Chaque boite (panneau, bouton, decor, texte) est une ancre minuscule portant
 // un multilineTextBox : le fond colore dessine la boite, le contenu (espaces +
 // caracteres de hauteur) est dimensionne pour remplir la boite. Aucun mesh Box.
-const tbRef = 3, tbPx = 1 / 320, tbRightOffset = 0.6, tbUpOffset = 2.78 // decalage vertical calibre en jeu (rendu vs zone de clic)
+const tbRef = 3, tbPx = 1 / 320, tbRightOffset = 0.6, tbUpOffset = 2.1 // decalages uiLib : cote 0.6, haut du contenu a tbUpOffset au-dessus de l'ancre
 let tbUnit = (a) => { let l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l] }
 let tbAdd = (a, b, k) => [a[0] + b[0] * (k || 1), a[1] + b[1] * (k || 1), a[2] + b[2] * (k || 1)]
 menu.tbEye = menu.camera.slice()
@@ -248,12 +248,18 @@ let tbMiddle = (b) => {
   return tbAdd(tbAdd(tbAdd(menu.tbEye, menu.tbF, b.d), menu.tbR, b.x * k * tbPx), menu.tbU, b.y * k * tbPx)
 }
 let tbPlace = (b) => {
-  // Bloxd dessine la boite vers la droite (+x monde) a partir de l'ancre :
-  // l'ancre est donc placee a gauche du centre vise, sur le meme plan.
-  // (Une rotation autour de l'oeil decalerait les grandes boites lateralement.)
-  let k = b.d / tbRef, c = tbMiddle(b)
-  let leg = tbRightOffset + (b.w * k * tbPx) / 2
-  return [c[0] - leg, c[1] - tbUpOffset + (b.h * k * tbPx) / 2, c[2]].map((v) => Math.round(v * 1000) / 1000)
+  // Placement uiLib 1.1.0 (shapeBox) : le billboard est oriente face a la
+  // camera, donc l'ancre subit la rotation inverse autour de l'oeil de
+  // tan(theta) = (0.6 + moitie)/sqrt(milieu^2 + d^2 - cote^2). Le haut du
+  // contenu est a tbUpOffset = 2.1 au-dessus de l'ancre.
+  let k = b.d / tbRef
+  let half = ((b.w * k + 90) * tbPx) / 2
+  let u = b.x * k * tbPx, v = b.d // centre vise dans la base camera (R, F)
+  let side = tbRightOffset + half
+  let turn = side / Math.sqrt(Math.max(1e-6, u * u + v * v - side * side))
+  let inv = 1 / (1 + turn * turn)
+  let p = tbAdd(tbAdd(tbAdd(menu.tbEye, menu.tbR, (u - turn * v) * inv), menu.tbF, (v + turn * u) * inv), menu.tbU, b.y * k * tbPx + (b.h * k * tbPx) / 2)
+  return [p[0], p[1] - tbUpOffset, p[2]].map((v) => Math.round(v * 1000) / 1000)
 }
 let tbSizeOf = (v) => Math.round(v * 100) / 100 + "px"
 let tbSpaces = (n, s) => ({ str: " ".repeat(n), style: { fontSize: tbSizeOf(s) } })
@@ -262,13 +268,16 @@ let tbGap = (wide, cap) => { let n = Math.ceil(wide / (0.6 * cap)); return wide 
 let tbInked = (line, f) => line.map((e) => ({ str: e[0], style: { color: e[1], fontSize: tbSizeOf(f) } }))
 let tbChars = (line) => line.reduce((n, e) => n + e[0].length, 0)
 let tbContent = (b) => {
+  // Modele uiLib 1.1.0 traduit dans nos unites (320 unites/ecran, police en px
+  // du rendu) : lettres de 0.6*font de large, pas de ligne font+30, premier
+  // trait a 0.365*font sous la boite, descendance jusqu'a 52px du bas.
   let k = b.d / tbRef, w = b.w * k, h = b.h * k, f = (b.size || 30) * k
-  let room = Math.max(0, w * 1.0956 - 106.5)
+  let room = Math.max(0, w - 90)
   if (!b.lines) return (room > 0.5 ? [tbSpaces(31, room / 18.6)] : []).concat(tbTall(h - 52))
   if (b.lines.length === 1) {
     let wide = 0.6 * f * tbChars(b.lines[0])
     let lead = room / 2 + 30 - wide / 2
-    let base = h / 2 + 0.36 * f - (b.dy || 0) * k
+    let base = h / 2 + 0.365 * f - (b.dy || 0) * k
     let two = base <= h - 67 && base - 16 >= f
     let cap = Math.max(f * 0.8, two ? base - 16 : h - 52)
     let line = tbGap(lead, cap).concat(tbInked(b.lines[0], f), tbGap(room - lead - wide, cap), tbTall(cap))
