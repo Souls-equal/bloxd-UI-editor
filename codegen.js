@@ -236,7 +236,7 @@ function meshRefreshAll() {
 // Chaque boite (panneau, bouton, decor, texte) est une ancre minuscule portant
 // un multilineTextBox : le fond colore dessine la boite, le contenu (espaces +
 // caracteres de hauteur) est dimensionne pour remplir la boite. Aucun mesh Box.
-const tbRef = 3, tbPx = 1 / 320, tbRightOffset = 0.6, tbUpOffset = 2.86 // decalage vertical calibre en jeu (rendu vs zone de clic)
+const tbRef = 3, tbPx = 1 / 320, tbRightOffset = 0.6, tbUpOffset = 2.78 // decalage vertical calibre en jeu (rendu vs zone de clic)
 let tbUnit = (a) => { let l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l] }
 let tbAdd = (a, b, k) => [a[0] + b[0] * (k || 1), a[1] + b[1] * (k || 1), a[2] + b[2] * (k || 1)]
 menu.tbEye = menu.camera.slice()
@@ -263,11 +263,11 @@ let tbInked = (line, f) => line.map((e) => ({ str: e[0], style: { color: e[1], f
 let tbChars = (line) => line.reduce((n, e) => n + e[0].length, 0)
 let tbContent = (b) => {
   let k = b.d / tbRef, w = b.w * k, h = b.h * k, f = (b.size || 30) * k
-  let room = w - 90
+  let room = Math.max(0, w * 1.0956 - 106.5)
   if (!b.lines) return (room > 0.5 ? [tbSpaces(31, room / 18.6)] : []).concat(tbTall(h - 52))
   if (b.lines.length === 1) {
     let wide = 0.6 * f * tbChars(b.lines[0])
-    let lead = w / 2 - 15 - wide / 2
+    let lead = room / 2 + 30 - wide / 2
     let base = h / 2 + 0.36 * f - (b.dy || 0) * k
     let two = base <= h - 67 && base - 16 >= f
     let cap = Math.max(f * 0.8, two ? base - 16 : h - 52)
@@ -532,6 +532,32 @@ function generateBloxdCode(project, lang) {
       if (o.lines && o.lines.length) parts.push("lines: " + JSON.stringify(o.lines));
       if (o.centerLines) parts.push("centerLines: true");
       out.push("  menu.refs[" + jsStr(refKey) + "] = makeTbBox({ " + parts.join(", ") + " })");
+    }
+
+    // Tuilage anti-plafond : mesure en jeu, la largeur rendue d'un
+    // multilineTextBox plafonne vers 1501 px equiv. (320/u), soit ~4.28u :
+    // un panneau de 7u rendait ~4.3u de large et les boutons debordaient.
+    // Les grandes boites sans texte sont emises en bandes adjacentes
+    // (legers recouvrements pour masquer les joints).
+    function emitTbBoxTiled(refKey, center, wWorld, hWorld, o, tileOk) {
+      var n = 1, m = 1;
+      if (tileOk && !o.lines) {
+        n = Math.max(1, Math.ceil((350.6 * wWorld) / 1501));
+        m = Math.max(1, Math.ceil((320 * hWorld - 6.7) / 1730));
+      }
+      var sw = wWorld / n, sh = hWorld / m, idx = 0;
+      for (var j = 0; j < m; j++) {
+        for (var i = 0; i < n; i++) {
+          idx++;
+          var cx = center[0] + (i - (n - 1) / 2) * sw;
+          var cy = center[1] + ((m - 1) / 2 - j) * sh;
+          var wE = sw * (n > 1 ? 1.05 : 1), hE = sh * (m > 1 ? 1.02 : 1);
+          var stripKey = (n * m > 1) ? refKey + "_" + idx : refKey;
+          emitTbBox(stripKey, tbConvert([cx, cy, center[2]], wE, hE), o);
+          out.push("  addToScreen(" + jsStr(o.screen) + ", menu.refs[" + jsStr(stripKey) + "])");
+          if (o.btn) out.push("  makeButtonMesh(menu.refs[" + jsStr(stripKey) + "], " + jsStr(o.btn) + ")");
+        }
+      }
     }
 
     var screens = project.screens || [];
@@ -854,21 +880,17 @@ function generateBloxdCode(project, lang) {
           var isBtn = el.type === "button";
           var lblTxt = String(el.label || "").trim();
           var lblLines = lblTxt ? tbLinesOf(el.label, el.labelColor || "#f4f8ff") : null;
+          var tileOk = !lblLines;
           if (borderSize > 0) {
-            var convB = tbConvert([el.x, planeY + el.y, zBorder], el.w, el.h);
-            emitTbBox(key + "_border", convB, { screen: sKey, role: "border", btn: isBtn ? key : null, bg: el.borderColor });
-            out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key + "_border") + "])");
-            if (isBtn) out.push("  makeButtonMesh(menu.refs[" + jsStr(key + "_border") + "], " + jsStr(key) + ")");
+            emitTbBoxTiled(key + "_border", [el.x, planeY + el.y, zBorder], el.w, el.h, { screen: sKey, role: "border", btn: isBtn ? key : null, bg: el.borderColor }, tileOk);
           }
           var convF = tbConvert([el.x, planeY + el.y, zFill], fillW, fillH);
-          emitTbBox(key, convF, {
+          emitTbBoxTiled(key, [el.x, planeY + el.y, zFill], fillW, fillH, {
             screen: sKey, role: "fill", btn: isBtn ? key : null, bg: el.fill,
             size: lblTxt ? tbSizeFor(el.labelSize, convF.d) : null,
             dy: lblTxt ? (el.labelOffsetY || 0) * convF.factor : 0,
             lines: lblLines, centerLines: lblLines && lblLines.length > 1
-          });
-          out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key) + "])");
-          if (isBtn) out.push("  makeButtonMesh(menu.refs[" + jsStr(key) + "], " + jsStr(key) + ")");
+          }, tileOk);
           return;
         }
 
