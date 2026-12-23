@@ -255,6 +255,10 @@
       scPreview: "Aperçu joueur (alterner)",
       scCodeView: "Ouvrir la vue Code",
       scSave: "Enregistrer le projet / télécharger le code",
+      copyScreenBtn: "Copier l'écran",
+      pasteScreenBelowBtn: "Coller en dessous",
+      screenCopied: "Écran « {name} » copié — clic droit sur un autre écran pour le coller en dessous.",
+      screenPasted: "Écran « {name} » collé en dessous.",
       setHomeBtn: "★ Écran d’accueil",
       duplicateScreenBtn: "⧉ Dupliquer l’écran",
       deleteScreenBtn: "Supprimer cet écran",
@@ -525,6 +529,10 @@
       scPreview: "Player preview (toggle)",
       scCodeView: "Open the Code view",
       scSave: "Save the project / download the code",
+      copyScreenBtn: "Copy screen",
+      pasteScreenBelowBtn: "Paste below",
+      screenCopied: "Screen “{name}” copied — right-click another screen to paste it below.",
+      screenPasted: "Screen “{name}” pasted below.",
       setHomeBtn: "★ Home screen",
       duplicateScreenBtn: "⧉ Duplicate screen",
       deleteScreenBtn: "Delete this screen",
@@ -748,6 +756,7 @@
   var selectedId = null;
   var selectedIds = []; // multi-sélection (selectedId = élément principal)
   var clipboardEls = null;
+  var clipboardScreen = null;
   var pasteStep = 0;
   var layersFilter = "";
   var consoleOpen = false;
@@ -2521,6 +2530,43 @@
     toast(t("screenDeleted"));
   }
 
+  function copyScreen(id) {
+    var s = screenById(id);
+    if (!s) return;
+    clipboardScreen = JSON.parse(JSON.stringify(s));
+    toast(t("screenCopied", { name: s.name }));
+  }
+  function pasteScreenBelow(targetId) {
+    if (!clipboardScreen) return;
+    var copy = JSON.parse(JSON.stringify(clipboardScreen));
+    var oldId = copy.id;
+    copy.id = presets.uid("screen");
+    copy.name = uniqueScreenName(copy.name);
+    copy.elements.forEach(function (el) {
+      el.id = presets.uid("el");
+      if (el.actionTarget === oldId) el.actionTarget = copy.id;
+    });
+    var at = -1;
+    project.screens.forEach(function (s, i) { if (s.id === targetId) at = i; });
+    if (at < 0) at = project.screens.length - 1;
+    project.screens.splice(at + 1, 0, copy);
+    commit();
+    selectScreen(copy.id);
+    toast(t("screenPasted", { name: copy.name }));
+  }
+  function openScreenContextMenu(id, x, y) {
+    var s = screenById(id);
+    if (!s) return;
+    contextTarget = { kind: "screen", id: id };
+    showContextMenu(x, y, s.name, [
+      { label: t("duplicateScreenBtn"), action: function () { duplicateScreen(id); } },
+      { label: t("copyScreenBtn"), action: function () { copyScreen(id); } },
+      { label: t("pasteScreenBelowBtn"), disabled: !clipboardScreen, action: function () { pasteScreenBelow(id); } },
+      { sep: true },
+      { label: t("deleteScreenBtn"), danger: true, action: function () { deleteScreen(id); } }
+    ]);
+  }
+
   function loadFreshProject(fresh, selectFirstButton) {
     project = presets.normalizeProject(fresh);
     currentScreenId = project.startScreenId;
@@ -2964,9 +3010,10 @@
 
     // Maj + molette : zoomer / dézoomer l'aperçu (la molette seule continue de faire défiler)
     $("#viewport").addEventListener("wheel", function (e) {
-      if (!e.shiftKey) return;
+      if (!e.shiftKey && !e.ctrlKey) return;
       e.preventDefault();
-      var dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      // Avec Maj enfoncée, Chrome transfère la valeur de deltaY vers deltaX.
+      var dy = (e.deltaY !== 0 ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 16 : 1);
       setZoom(zoom * Math.exp(-dy * 0.0012));
     }, { passive: false });
 
@@ -2988,7 +3035,17 @@
     });
     $("#canvasFrame").addEventListener("click", onCanvasClick);
     $("#canvasFrame").addEventListener("pointermove", onCanvasPointerMovePlayer);
-    $("#canvasFrame").addEventListener("contextmenu", onCanvasContextMenu);
+    // Clic droit : aucun menu global — seul un menu contextuel sur les onglets d'écrans.
+    document.addEventListener("contextmenu", function (e) {
+      var tab = e.target.closest ? e.target.closest(".screen-tab") : null;
+      if (tab) {
+        e.preventDefault();
+        openScreenContextMenu(tab.dataset.screenId, e.clientX, e.clientY);
+        return;
+      }
+      e.preventDefault();
+      hideContextMenu();
+    });
     document.addEventListener("pointerdown", function (e) {
       if (!e.target.closest || !e.target.closest("#contextMenu")) hideContextMenu();
     }, true);
@@ -3046,7 +3103,6 @@
       var item = e.target.closest ? e.target.closest(".layer-item") : null;
       if (item) startInlineEdit(item.dataset.id);
     });
-    $("#layersList").addEventListener("contextmenu", onLayersContextMenu);
     // Rail de navigation des vues
     $$(".rail-btn").forEach(function (btn) {
       btn.addEventListener("click", function () { switchView(btn.dataset.view); });
@@ -3215,7 +3271,7 @@
       if (add) { addElement(add.dataset.add); return; }
 
       var tpl = e.target.closest ? e.target.closest("[data-template]") : null;
-      if (tpl) { appendTemplate(tpl.dataset.template); return; }
+      if (tpl) { appendTemplate(tpl.dataset.template); closeTopModal(); return; }
 
       var pa = e.target.closest ? e.target.closest("[data-prop-action]") : null;
       if (!pa) return;
@@ -3238,6 +3294,7 @@
     $("#loadExampleBtn").addEventListener("click", function () {
       if (window.confirm(t("recreateConfirm"))) {
         loadFreshProject(presets.createDefaultProject(lang), true);
+        closeTopModal();
         toast(t("exampleLoaded"));
       }
     });
