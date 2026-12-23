@@ -106,6 +106,7 @@
       knightTemplatesToast: "Templates Knight Fall ajoutés (style boîtes texte activé)",
       knightAddedToast: "Menu Knight Fall ajouté (style boîtes texte activé)",
       screenAddedToast: "Écran ajouté au projet",
+      templateFailed: "Impossible d’ajouter ce template — recharge la page (Ctrl+F5) et réessaie.",
       screensCount: "{n} écran(s)",
       elementsCount: "{n} élément(s)",
       checkTitle: "Points à vérifier avant de jouer :",
@@ -293,6 +294,7 @@
       knightTemplatesToast: "Knight Fall templates added (text box style enabled)",
       knightAddedToast: "Knight Fall menu added (text box style enabled)",
       screenAddedToast: "Screen added to the project",
+      templateFailed: "Could not add this template — reload the page (Ctrl+F5) and try again.",
       screensCount: "{n} screen(s)",
       elementsCount: "{n} element(s)",
       checkTitle: "Things to check before playing:",
@@ -2109,8 +2111,15 @@
   }
 
   function appendTemplate(kind) {
-    var screens = presets.createTemplateScreens(kind, project.startScreenId, lang);
-    if (!screens.length) return;
+    var screens = [];
+    try {
+      screens = presets.createTemplateScreens(kind, project.startScreenId, lang);
+    } catch (e) {
+      console.error(e);
+      toast(t("templateFailed"));
+      return;
+    }
+    if (!screens.length) { toast(t("templateFailed")); return; }
     if (kind === "knight") project.settings.renderStyle = "textboxes";
     screens.forEach(function (s) {
       s.name = uniqueScreenName(s.name);
