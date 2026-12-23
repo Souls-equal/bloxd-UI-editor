@@ -261,6 +261,7 @@
       screenPasted: "Écran « {name} » collé en dessous.",
       setHomeBtn: "★ Écran d’accueil",
       duplicateScreenBtn: "⧉ Dupliquer l’écran",
+      renameScreenBtn: "Renommer l’écran",
       deleteScreenBtn: "Supprimer cet écran",
       screenButtonsSection: "Boutons de cet écran",
       noButtonsNoteHtml: "Aucun bouton sur cet écran. Ajoute un bouton depuis la colonne de gauche, puis choisis son action dans ses propriétés.",
@@ -535,6 +536,7 @@
       screenPasted: "Screen “{name}” pasted below.",
       setHomeBtn: "★ Home screen",
       duplicateScreenBtn: "⧉ Duplicate screen",
+      renameScreenBtn: "Rename screen",
       deleteScreenBtn: "Delete this screen",
       screenButtonsSection: "Buttons of this screen",
       noButtonsNoteHtml: "No button on this screen. Add a button from the left column, then choose its action in its properties.",
@@ -1852,10 +1854,53 @@
       star.className = "home-star";
       star.textContent = s.id === project.startScreenId ? "★" : "";
       var label = document.createElement("span");
+      label.className = "screen-tab-label";
       label.textContent = s.name;
       b.appendChild(star);
       b.appendChild(label);
       c.appendChild(b);
+    });
+  }
+
+  // Renommage inline d'un écran (double-clic sur l'onglet ou menu clic-droit)
+  function startScreenRename(id) {
+    var s = screenById(id);
+    if (!s) return;
+    var tab = document.querySelector('.screen-tab[data-screen-id="' + id + '"]');
+    if (!tab) return;
+    var label = tab.querySelector(".screen-tab-label");
+    if (!label || tab.querySelector(".screen-rename-input")) return;
+    tab.draggable = false;
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "screen-rename-input";
+    input.value = s.name;
+    input.spellcheck = false;
+    label.parentNode.replaceChild(input, label);
+    input.focus();
+    input.select();
+    var done = false;
+    function finish(save) {
+      if (done) return;
+      done = true;
+      if (save) {
+        var name = input.value.trim();
+        if (name && name !== s.name) {
+          s.name = uniqueScreenName(name);
+          commit();
+        }
+      }
+      renderScreenTabs();
+      renderProps();
+    }
+    input.addEventListener("keydown", function (e) {
+      e.stopPropagation();
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+    });
+    input.addEventListener("blur", function () { finish(true); });
+    ["pointerdown", "mousedown", "click", "dblclick"].forEach(function (ev) {
+      input.addEventListener(ev, function (e) { e.stopPropagation(); });
     });
   }
 
@@ -2121,7 +2166,6 @@
       t.classList.toggle("is-active", t.dataset.rightTab === rightTab);
     });
     var panel = $("#propPanel");
-    if (rightTab === "screen") { panel.innerHTML = screenPropsHtml(); return; }
     if (rightTab === "project") { panel.innerHTML = projectPropsHtml(); return; }
 
     var el = selectedElement();
@@ -2217,39 +2261,6 @@
     panel.innerHTML = html;
   }
 
-  function screenPropsHtml() {
-    var s = currentScreen();
-    if (!s) return "";
-    var html = '<div class="prop-section"><h3>' + t("currentScreenSection") + '</h3>';
-    html += '<div class="field"><label>' + t("screenNameField") + '</label>' +
-      '<input class="text-input" type="text" data-screen-field="name" value="' + esc(s.name) + '" spellcheck="false"></div>';
-    html += '<p class="sub-note">' + t("elementsOnScreen", {
-      n: s.elements.length,
-      info: s.id === project.startScreenId ? t("onScreenInfoHome") : t("onScreenInfoNotHome")
-    }) + '</p>';
-    html += '<div class="field" style="margin-top:12px"><div class="btn-row">';
-    if (s.id !== project.startScreenId) {
-      html += '<button class="btn btn-primary btn-small" data-prop-action="screen-home">' + t("setHomeBtn") + '</button>';
-    }
-    html += '<button class="btn btn-ghost btn-small" data-prop-action="screen-duplicate">' + t("duplicateScreenBtn") + '</button>';
-    html += '</div></div>';
-    html += '<div class="btn-row"><button class="btn btn-danger-ghost btn-small" data-prop-action="screen-delete">' + t("deleteScreenBtn") + '</button></div>';
-    html += '</div>';
-
-    html += '<div class="prop-section"><h3>' + t("screenButtonsSection") + '</h3>';
-    var buttons = s.elements.filter(function (e) { return e.type === "button"; });
-    if (!buttons.length) {
-      html += '<p class="sub-note" style="margin-top:0">' + t("noButtonsNoteHtml") + '</p>';
-    } else {
-      html += '<ul class="action-summary">';
-      buttons.forEach(function (b) {
-        html += '<li><span class="as-name">' + esc(b.label || b.name) + '</span><span class="as-arrow">→</span><span class="as-target">' + esc(actionSummary(b)) + '</span></li>';
-      });
-      html += '</ul>';
-    }
-    html += '</div>';
-    return html;
-  }
 
   function vecFieldHtml(label, field, vec) {
     var names = ["X", "Y", "Z"];
@@ -2360,12 +2371,6 @@
   function onPropInput(e) {
     var t = e.target;
 
-    if (t.matches("[data-screen-field]")) {
-      var scr = currentScreen();
-      if (scr) { scr.name = t.value; renderScreenTabs(); saveSoon(); }
-      return;
-    }
-
     if (t.matches("[data-vec-field]")) {
       var f = t.dataset.vecField, idx = parseInt(t.dataset.vecIndex, 10);
       if (project.settings[f]) project.settings[f][idx] = num(t.value, 0);
@@ -2419,7 +2424,7 @@
 
   function onPropChange(e) {
     var t = e.target;
-    if (!t.matches("[data-el-field],[data-proj-field],[data-vec-field],[data-screen-field]")) return;
+    if (!t.matches("[data-el-field],[data-proj-field],[data-vec-field]")) return;
     commit();
     renderLayers();
     renderScreenTabs();
@@ -2540,6 +2545,7 @@
     if (!s) return;
     contextTarget = { kind: "screen", id: id };
     showContextMenu(x, y, s.name, [
+      { label: t("renameScreenBtn"), action: function () { selectScreen(id); startScreenRename(id); } },
       { label: t("duplicateScreenBtn"), action: function () { duplicateScreen(id); } },
       { label: t("copyScreenBtn"), action: function () { copyScreen(id); } },
       { label: t("pasteScreenBelowBtn"), disabled: !clipboardScreen, action: function () { pasteScreenBelow(id); } },
@@ -3207,6 +3213,14 @@
       document.addEventListener("pointerup", up);
     });
 
+    // Double-clic sur le nom d'un écran = renommer (inline)
+    $("#screenTabs").addEventListener("dblclick", function (e) {
+      var tab = e.target.closest ? e.target.closest(".screen-tab") : null;
+      if (!tab) return;
+      selectScreen(tab.dataset.screenId);
+      startScreenRename(tab.dataset.screenId);
+    });
+
     // Glisser-déposer des onglets d'écrans (réordonnancement)
     function clearScreenMarks() {
       $$(".screen-tab.drag-over-before, .screen-tab.drag-over-after").forEach(function (n) {
@@ -3278,13 +3292,6 @@
         case "delete": if (el) deleteElement(el.id); break;
         case "front": if (el) moveInOrder(el, 1); break;
         case "back": if (el) moveInOrder(el, -1); break;
-        case "screen-home":
-          project.startScreenId = currentScreenId;
-          commit(); renderAll(); renderProps();
-          toast(t("homeUpdated"));
-          break;
-        case "screen-duplicate": duplicateScreen(currentScreenId); break;
-        case "screen-delete": deleteScreen(currentScreenId); break;
       }
     });
 

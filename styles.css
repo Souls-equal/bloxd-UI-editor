@@ -938,6 +938,7 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 .screen-list .screen-tab:hover { background: var(--panel-2); color: var(--text); }
 .screen-list .screen-tab.is-active { background: var(--accent-soft); border-color: rgba(75, 151, 218, .45); color: #cfe7ff; }
 .screen-list .screen-tab .home-star { width: 14px; text-align: center; flex: 0 0 auto; }
+.screen-rename-input { flex: 1; min-width: 40px; background: rgba(0, 0, 0, 0.35); color: inherit; border: 1px solid var(--accent); border-radius: 5px; font: inherit; padding: 2px 6px; outline: none; }
 .screen-list .screen-tab span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .screen-tab.drag-over-before { box-shadow: inset 0 2px 0 var(--accent); }
 .screen-tab.drag-over-after { box-shadow: inset 0 -2px 0 var(--accent); }
