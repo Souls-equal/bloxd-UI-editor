@@ -173,6 +173,88 @@
       onScreenInfoHome: "C’est l’écran affiché à l’arrivée du joueur.",
       onScreenInfoNotHome: "Le joueur arrive sur l’écran d’accueil (★).",
       elementsOnScreen: "{n} élément(s) sur cet écran. {info}",
+      navEditor: "Éditeur",
+      navPreview: "Aperçu",
+      navCode: "Code",
+      navProject: "Projet",
+      navHelp: "Aide",
+      navAbout: "À propos",
+      screensHeading: "Écrans",
+      catLayout: "Mise en page",
+      catInteractive: "Interactif",
+      catContent: "Contenu",
+      catVisual: "Visuel",
+      tplSub: "Ajoute des écrans prêts à l’emploi à ton projet",
+      tplSearchPh: "Rechercher un template…",
+      tplTwoScreens: "2 écrans",
+      tplOneScreen: "1 écran",
+      tplFiveScreens: "5 écrans",
+      helpSub: "Tout ce qu’il faut pour créer ton menu Bloxd",
+      helpSecStartT: "Prise en main",
+      helpSecElementsT: "Créer des éléments",
+      helpSecElementsB: "Depuis le panneau de gauche, ajoute des <strong>panneaux</strong>, <strong>boutons</strong>, <strong>textes</strong> et <strong>barres décoratives</strong>. Clique un élément pour le sélectionner, glisse-le pour le déplacer, tire les coins pour le redimensionner. Maj+clic sélectionne plusieurs éléments ; la liste de gauche permet de réordonner par glisser-déposer, verrouiller ou masquer.",
+      helpSecScreensT: "Écrans et navigation",
+      helpSecScreensB: "Crée autant d’<strong>écrans</strong> que tu veux avec « + Écran ». L’écran marqué ★ est l’écran d’accueil affiché à l’arrivée du joueur. Dans les propriétés d’un bouton, choisis « Aller vers un écran » pour créer la navigation entre tes écrans.",
+      helpSecActionsT: "Actions des boutons",
+      helpSecActionsB: "Un bouton peut <strong>changer d’écran</strong>, <strong>démarrer la partie</strong> (téléport au spawn, HUD restauré) ou exécuter ton <strong>code personnalisé</strong>. La zone de clic peut être élargie pour rendre les clics plus tolérants.",
+      helpSecCustomT: "Code personnalisé",
+      helpSecCustomB: "Dans les propriétés du bouton, choisis « Exécuter mon code personnalisé » et écris du JavaScript Bloxd : la variable <code>p</code> est le joueur qui a cliqué, et <code>api.log()</code> écrit dans la console de l’aperçu. Ton snippet est injecté tel quel dans le code généré.",
+      helpSecExportT: "Exporter et installer dans Bloxd",
+      helpSecExportB: "Clique « Voir le code », copie le code généré et colle-le dans un <strong>bloc Code</strong> de ton monde Bloxd (préfixe <code>//s</code> si ton bloc l’attend). Tu peux aussi télécharger le fichier <code>.js</code>. Exporte ton projet en JSON pour le sauvegarder et le réimporter plus tard.",
+      shortcutsTitle: "Raccourcis clavier",
+      shortcutsSearchPh: "Rechercher un raccourci…",
+      layersSearchPh: "Rechercher un élément…",
+      codeSearchPh: "Rechercher dans le code…",
+      lockEl: "Verrouiller",
+      unlockEl: "Déverrouiller",
+      lockedEl: "Verrouillé",
+      elementLockedToast: "Élément verrouillé : utilise le cadenas dans la liste pour le déverrouiller.",
+      multiSelected: "{n} éléments sélectionnés — glisse pour déplacer le groupe.",
+      collapseLeft: "Replier le panneau de gauche",
+      collapseRight: "Replier le panneau de droite",
+      resizePanel: "Glisser pour redimensionner le panneau",
+      saving: "Enregistrement…",
+      saveError: "Erreur de sauvegarde locale",
+      logAll: "Tout",
+      logErrors: "Erreurs",
+      logActions: "Actions",
+      logInfo: "Infos",
+      diagTitle: "Diagnostic du projet",
+      diagOk: "✓ Aucun problème détecté. Beau travail !",
+      diagBtnNoAction: "Bouton sans action : « {label} » ne fera rien au clic.",
+      diagBtnNoTarget: "Bouton « {label} » : écran cible introuvable.",
+      diagScreenEmpty: "Écran vide : « {name} » n’a aucun élément.",
+      diagScreenUnreachable: "Écran inaccessible : « {name} » n’est relié par aucun bouton.",
+      diagCustomSyntax: "Code personnalisé invalide (« {label} ») : {err}",
+      elCopied: "{n} élément(s) copié(s) dans le presse-papier.",
+      elPasted: "{n} élément(s) collé(s).",
+      nothingToPaste: "Copie d’abord un élément avec Ctrl+C.",
+      groupCreated: "Groupe créé : un panneau a été placé derrière la sélection.",
+      nothingToGroup: "Sélectionne au moins 2 éléments pour créer un groupe.",
+      aboutDesc: "Éditeur visuel pour créer des interfaces Bloxd custom, sans coder la structure.",
+      creditsTitle: "Crédits",
+      scUndo: "Annuler",
+      scRedo: "Rétablir (après annulation)",
+      scDup: "Dupliquer la sélection",
+      scDel: "Supprimer la sélection",
+      scCopy: "Copier la sélection",
+      scPaste: "Coller (même écran ou autre)",
+      scSelectAll: "Tout sélectionner sur l’écran",
+      scGroup: "Grouper la sélection (panneau d’arrière-plan)",
+      scUngroup: "Supprimer le panneau de groupe sélectionné",
+      scNudge: "Déplacer au pas fin",
+      scNudgeBig: "Déplacer au grand pas",
+      scZoomIn: "Zoomer",
+      scZoomOut: "Dézoomer",
+      scZoomReset: "Zoom 100 %",
+      scFit: "Ajuster à la fenêtre",
+      scPan: "Déplacer la vue (glisser)",
+      scEscape: "Désélectionner / quitter l’aperçu ou fermer",
+      scHelp: "Ouvrir l’aide",
+      scPanels: "Afficher / masquer les panneaux latéraux",
+      scPreview: "Aperçu joueur (alterner)",
+      scCodeView: "Ouvrir la vue Code",
+      scSave: "Enregistrer le projet / télécharger le code",
       setHomeBtn: "★ Écran d’accueil",
       duplicateScreenBtn: "⧉ Dupliquer l’écran",
       deleteScreenBtn: "Supprimer cet écran",
@@ -361,6 +443,88 @@
       onScreenInfoHome: "This is the screen shown when the player arrives.",
       onScreenInfoNotHome: "The player lands on the home screen (★).",
       elementsOnScreen: "{n} element(s) on this screen. {info}",
+      navEditor: "Editor",
+      navPreview: "Preview",
+      navCode: "Code",
+      navProject: "Project",
+      navHelp: "Help",
+      navAbout: "About",
+      screensHeading: "Screens",
+      catLayout: "Layout",
+      catInteractive: "Interactive",
+      catContent: "Content",
+      catVisual: "Visual",
+      tplSub: "Add ready-made screens to your project",
+      tplSearchPh: "Search a template…",
+      tplTwoScreens: "2 screens",
+      tplOneScreen: "1 screen",
+      tplFiveScreens: "5 screens",
+      helpSub: "Everything you need to build your Bloxd menu",
+      helpSecStartT: "Getting started",
+      helpSecElementsT: "Creating elements",
+      helpSecElementsB: "From the left panel, add <strong>panels</strong>, <strong>buttons</strong>, <strong>texts</strong> and <strong>decor bars</strong>. Click an element to select it, drag it to move it, pull the corners to resize it. Shift+click selects several elements; the left list lets you reorder by drag & drop, lock or hide.",
+      helpSecScreensT: "Screens and navigation",
+      helpSecScreensB: "Create as many <strong>screens</strong> as you want with “+ Screen”. The screen marked ★ is the home screen shown when the player arrives. In a button’s properties, choose “Go to a screen” to link your screens together.",
+      helpSecActionsT: "Button actions",
+      helpSecActionsB: "A button can <strong>change screen</strong>, <strong>start the game</strong> (teleport to spawn, HUD restored) or run your <strong>custom code</strong>. The click zone can be enlarged to make clicks more forgiving.",
+      helpSecCustomT: "Custom code",
+      helpSecCustomB: "In the button’s properties, choose “Run my custom code” and write Bloxd JavaScript: the variable <code>p</code> is the player who clicked, and <code>api.log()</code> writes to the preview console. Your snippet is injected as-is into the generated code.",
+      helpSecExportT: "Export and install in Bloxd",
+      helpSecExportB: "Click “View code”, copy the generated code and paste it into a <strong>Code block</strong> in your Bloxd world (prefix <code>//s</code> if your block expects it). You can also download the <code>.js</code> file. Export your project as JSON to save and re-import it later.",
+      shortcutsTitle: "Keyboard shortcuts",
+      shortcutsSearchPh: "Search a shortcut…",
+      layersSearchPh: "Search an element…",
+      codeSearchPh: "Search in the code…",
+      lockEl: "Lock",
+      unlockEl: "Unlock",
+      lockedEl: "Locked",
+      elementLockedToast: "Locked element: use the padlock in the list to unlock it.",
+      multiSelected: "{n} elements selected — drag to move the group.",
+      collapseLeft: "Collapse the left panel",
+      collapseRight: "Collapse the right panel",
+      resizePanel: "Drag to resize the panel",
+      saving: "Saving…",
+      saveError: "Local save error",
+      logAll: "All",
+      logErrors: "Errors",
+      logActions: "Actions",
+      logInfo: "Info",
+      diagTitle: "Project diagnostics",
+      diagOk: "✓ No problems found. Nice work!",
+      diagBtnNoAction: "Button with no action: “{label}” does nothing on click.",
+      diagBtnNoTarget: "Button “{label}”: target screen not found.",
+      diagScreenEmpty: "Empty screen: “{name}” has no elements.",
+      diagScreenUnreachable: "Unreachable screen: “{name}” is not linked by any button.",
+      diagCustomSyntax: "Invalid custom code (“{label}”): {err}",
+      elCopied: "{n} element(s) copied to the clipboard.",
+      elPasted: "{n} element(s) pasted.",
+      nothingToPaste: "Copy an element first with Ctrl+C.",
+      groupCreated: "Group created: a panel was placed behind the selection.",
+      nothingToGroup: "Select at least 2 elements to group them.",
+      aboutDesc: "Visual editor to build custom Bloxd interfaces, without coding the structure.",
+      creditsTitle: "Credits",
+      scUndo: "Undo",
+      scRedo: "Redo (after undo)",
+      scDup: "Duplicate the selection",
+      scDel: "Delete the selection",
+      scCopy: "Copy the selection",
+      scPaste: "Paste (same screen or another)",
+      scSelectAll: "Select all on the screen",
+      scGroup: "Group the selection (background panel)",
+      scUngroup: "Remove the selected group panel",
+      scNudge: "Move by a small step",
+      scNudgeBig: "Move by a large step",
+      scZoomIn: "Zoom in",
+      scZoomOut: "Zoom out",
+      scZoomReset: "Zoom 100%",
+      scFit: "Fit to window",
+      scPan: "Pan the view (drag)",
+      scEscape: "Deselect / exit preview or close",
+      scHelp: "Open help",
+      scPanels: "Show / hide the side panels",
+      scPreview: "Player preview (toggle)",
+      scCodeView: "Open the Code view",
+      scSave: "Save the project / download the code",
       setHomeBtn: "★ Home screen",
       duplicateScreenBtn: "⧉ Duplicate screen",
       deleteScreenBtn: "Delete this screen",
@@ -533,12 +697,14 @@
       var txt = (ss.textContent || "").trim();
       var m = /(\d{2}:\d{2})/.exec(txt);
       if (m) ss.textContent = t("savedAt", { time: m[1] });
-      else if (/Modifications|Unsaved/.test(txt)) ss.textContent = t("unsaved");
+      else if (/Modifications|Unsaved|Enregistrement|Saving/.test(txt)) ss.textContent = t("saving");
+      else if (/Erreur de sauvegarde|Local save error/.test(txt)) ss.textContent = t("saveError");
       else if (txt === "Enregistré" || txt === "Saved") ss.textContent = t("Enregistré");
     }
     var pml = $("#playerModeLabel");
     if (pml) pml.textContent = playerMode ? t("editMode") : t("playerModeLabel");
     refreshPlayerAutoBtn();
+    renderShortcuts();
     if (isCodeOpen()) renderCode();
     renderScreenTabs();
     renderLayers();
@@ -580,6 +746,14 @@
   var project = loadProject();
   var currentScreenId = project.startScreenId;
   var selectedId = null;
+  var selectedIds = []; // multi-sélection (selectedId = élément principal)
+  var clipboardEls = null;
+  var pasteStep = 0;
+  var layersFilter = "";
+  var consoleOpen = false;
+  var consoleFilterKind = "all";
+  var codeSearchQuery = "";
+  var spaceHeld = false;
   var rightTab = "element";
   var zoom = 1;
   var snapEnabled = true;
@@ -604,6 +778,11 @@
   var lastLayerClick = { id: null, time: 0 }; // dernier clic dans la liste des calques
   var scale = 80;
   var dragging = null;
+  var dragPan = null; // panoramique Espace+glisser {startX,startY,sl,st}
+  var suppressLayerClick = false;
+  var screenDragId = null;
+  var screenDropInfo = null;
+  var currentModalView = null;
   var history = [];
   var historyIndex = -1;
   var saveTimer = null;
@@ -642,16 +821,27 @@
   /* ---------------- Sauvegarde / historique ---------------- */
 
   function saveNow() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(project)); } catch (e) {}
     var el = $("#saveState");
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+    } catch (e) {
+      el.textContent = t("saveError");
+      el.classList.add("is-error");
+      el.classList.remove("is-dirty");
+      return false;
+    }
     var d = new Date();
     var hh = ("0" + d.getHours()).slice(-2), mm = ("0" + d.getMinutes()).slice(-2);
     el.textContent = t("savedAt", { time: hh + ":" + mm });
     el.classList.remove("is-dirty");
+    el.classList.remove("is-error");
+    return true;
   }
   function saveSoon() {
-    $("#saveState").textContent = t("unsaved");
-    $("#saveState").classList.add("is-dirty");
+    var el = $("#saveState");
+    el.textContent = t("saving");
+    el.classList.add("is-dirty");
+    el.classList.remove("is-error");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 350);
   }
@@ -681,6 +871,7 @@
     if (!parsed) return;
     project = parsed;
     selectedId = null;
+    selectedIds = [];
     ensureState();
     $("#projectName").value = project.name;
     renderAll();
@@ -739,6 +930,8 @@
 
     var isSelected = !isGhost && !isPlayer && el.id === selectedId;
     if (isSelected) node.classList.add("is-selected");
+    if (!isGhost && !isPlayer && el.locked) node.classList.add("is-locked");
+    if (!isGhost && !isPlayer && el.id !== selectedId && selectedIds.indexOf(el.id) >= 0) node.classList.add("is-multi");
     if (isGhost) node.classList.add("is-ghost");
     if (isPlayer && el.type === "button") node.classList.add("is-player-button");
     if (isPlayer) {
@@ -890,7 +1083,9 @@
         vis: visArea ? t("visBloxd", { w: visArea.width.toFixed(1), h: visArea.height.toFixed(1) }) : ""
       });
       var sel = selectedElement();
-      if (sel) {
+      if (sel && selectedIds.length > 1) {
+        $("#selectionInfo").textContent = t("multiSelected", { n: selectedIds.length });
+      } else if (sel) {
         $("#selectionInfo").textContent =
           sel.name + " — x " + round3(sel.x) + ", y " + round3(sel.y) +
           " • " + round3(sel.w) + " × " + round3(sel.h) + t("unitsSuffix");
@@ -914,6 +1109,13 @@
       }
       return;
     }
+    if (spaceHeld && e.pointerType === "mouse" && e.button === 0) {
+      e.preventDefault();
+      var vp0 = $("#viewport");
+      dragPan = { startX: e.clientX, startY: e.clientY, sl: vp0.scrollLeft, st: vp0.scrollTop };
+      vp0.classList.add("is-panning");
+      return;
+    }
     if (e.pointerType === "mouse" && e.button !== 0) return;
     var node = e.target.closest ? e.target.closest(".el") : null;
     if (!node || node.classList.contains("is-ghost")) {
@@ -921,9 +1123,15 @@
       return;
     }
     var id = node.dataset.id;
+    if (e.shiftKey) {
+      if (findElement(id)) selectElement(id, false, true);
+      e.preventDefault();
+      return;
+    }
     if (id !== selectedId || rightTab !== "element") selectElement(id);
     var el = findElement(id);
     if (!el) return;
+    if (el.locked) { toast(t("elementLockedToast")); return; }
     // Détection du double-clic dès le pointerdown : le re-render au premier clic
     // remplace le nœud sous le curseur, ce qui empêche l'événement dblclick natif
     // d'atteindre l'élément dans les vrais navigateurs (surtout pour les textes).
@@ -947,11 +1155,20 @@
       startX: e.clientX,
       startY: e.clientY,
       orig: { x: el.x, y: el.y, w: el.w, h: el.h },
-      moved: false
+      moved: false,
+      groupOrig: (!isHandle && selectedIds.length > 1 && selectedIds.indexOf(id) >= 0)
+        ? selectedElements().filter(function (g) { return !g.locked; }).map(function (g) { return { id: g.id, x: g.x, y: g.y }; })
+        : null
     };
   }
 
   function onPointerMove(e) {
+    if (dragPan) {
+      var vp2 = $("#viewport");
+      vp2.scrollLeft = dragPan.sl - (e.clientX - dragPan.startX);
+      vp2.scrollTop = dragPan.st - (e.clientY - dragPan.startY);
+      return;
+    }
     if (!dragging) return;
     var el = findElement(dragging.id);
     if (!el) return;
@@ -961,6 +1178,15 @@
     if (dragging.mode === "move") {
       el.x = applySnap(o.x + dx);
       el.y = applySnap(o.y - dy);
+      if (dragging.groupOrig) {
+        dragging.groupOrig.forEach(function (g) {
+          if (g.id === dragging.id) return;
+          var gel = findElement(g.id);
+          if (!gel) return;
+          gel.x = applySnap(g.x + dx);
+          gel.y = applySnap(g.y - dy);
+        });
+      }
     } else if (dragging.corner === "nw") {
       // Coin haut-gauche : le coin opposé (bas-droite) reste fixe.
       var newW2 = Math.max(0.02, o.w - dx);
@@ -990,6 +1216,7 @@
 
   function onPointerUp() {
     $$(".el.is-pressed").forEach(function (n) { n.classList.remove("is-pressed"); });
+    if (dragPan) { dragPan = null; $("#viewport").classList.remove("is-panning"); }
     if (!dragging) return;
     var wasMoved = dragging.moved;
     dragging = null;
@@ -1019,6 +1246,9 @@
     if (!body) return;
     body.innerHTML = "";
     playerLogEntries.forEach(function (entry) {
+      if (consoleFilterKind === "error" && entry.kind !== "error") return;
+      if (consoleFilterKind === "action" && entry.kind !== "action") return;
+      if (consoleFilterKind === "info" && entry.kind !== "info" && entry.kind !== "api") return;
       var line = document.createElement("div");
       line.className = "player-log-line kind-" + entry.kind;
       var time = document.createElement("span");
@@ -1170,7 +1400,7 @@
     $("#playerModeIcon").textContent = playerMode ? "✎" : "▶";
     $("#playerModeLabel").textContent = playerMode ? t("editMode") : t("playerModeLabel");
     $("#playerBar").hidden = !playerMode;
-    $("#playerLogPanel").hidden = !playerMode;
+    $("#playerLogPanel").hidden = !playerMode && !consoleOpen;
     if (playerMode) {
       setPlayerAuto(false, true);
       playerMouseX = playerMouseY = playerMouseTX = playerMouseTY = 0;
@@ -1193,6 +1423,7 @@
       if (layer) layer.classList.remove("is-transitioning");
       playerStarted = false;
     }
+    syncRail();
     renderPreview();
     // La taille du canevas change avec les panneaux masqués : recalcule après layout.
     if (window.requestAnimationFrame) {
@@ -1565,10 +1796,36 @@
 
   /* ---------------- Sélection ---------------- */
 
-  function selectElement(id, focusLabel) {
+  function selectedElements() {
+    var scr = currentScreen();
+    if (!scr) return [];
+    return scr.elements.filter(function (e) { return selectedIds.indexOf(e.id) >= 0; });
+  }
+  function pruneSelection() {
+    var scr = currentScreen();
+    selectedIds = selectedIds.filter(function (id) {
+      return !!scr && scr.elements.some(function (e) { return e.id === id; });
+    });
+    if (selectedId && selectedIds.indexOf(selectedId) < 0) selectedId = selectedIds.length ? selectedIds[selectedIds.length - 1] : null;
+    if (!selectedId && selectedIds.length) selectedId = selectedIds[0];
+  }
+  function selectElement(id, focusLabel, additive) {
     if (inlineEditing && inlineEditing.id !== id) finishInlineEdit(true);
-    selectedId = id;
+    if (additive && id) {
+      var at = selectedIds.indexOf(id);
+      if (at >= 0) {
+        selectedIds.splice(at, 1);
+        selectedId = selectedIds.length ? selectedIds[selectedIds.length - 1] : null;
+      } else {
+        selectedIds.push(id);
+        selectedId = id;
+      }
+    } else {
+      selectedId = id;
+      selectedIds = id ? [id] : [];
+    }
     if (id) rightTab = "element";
+    if (currentModalView === "project") currentModalView = null;
     renderPreview();
     renderLayers();
     renderProps();
@@ -1585,6 +1842,7 @@
     if (!screenById(id)) return;
     currentScreenId = id;
     selectedId = null;
+    selectedIds = [];
     renderAll();
   }
 
@@ -1598,6 +1856,7 @@
       b.className = "screen-tab" + (s.id === currentScreenId ? " is-active" : "");
       b.dataset.screenId = s.id;
       b.setAttribute("role", "tab");
+      b.draggable = true;
       b.title = s.name + (s.id === project.startScreenId ? t("homeSuffix") : "");
       var star = document.createElement("span");
       star.className = "home-star";
@@ -1630,12 +1889,24 @@
       list.innerHTML = '<div class="layers-empty">' + t("layersEmptyHtml") + '</div>';
       return;
     }
+    var lq = (layersFilter || "").trim().toLowerCase();
+    var visibleEls = lq ? els.filter(function (e) {
+      return (e.name || "").toLowerCase().indexOf(lq) >= 0 ||
+        (e.label || "").toLowerCase().indexOf(lq) >= 0 ||
+        typeLabel(e.type).toLowerCase().indexOf(lq) >= 0;
+    }) : els;
     list.innerHTML = "";
+    if (!visibleEls.length) {
+      list.innerHTML = '<div class="layers-empty">' + t("layersEmptyHtml") + '</div>';
+      return;
+    }
     // Ordre d'affichage inversé : le premier plan en haut.
-    for (var i = els.length - 1; i >= 0; i--) {
+    for (var vi = visibleEls.length - 1; vi >= 0; vi--) {
       (function (el, idx) {
         var item = document.createElement("div");
-        item.className = "layer-item" + (el.id === selectedId ? " is-selected" : "");
+        item.className = "layer-item" + (el.id === selectedId ? " is-selected" : "") +
+          (el.id !== selectedId && selectedIds.indexOf(el.id) >= 0 ? " is-multi" : "") +
+          (el.locked ? " is-locked" : "");
         item.dataset.id = el.id;
 
         var icon = document.createElement("div");
@@ -1662,6 +1933,7 @@
         actions.innerHTML =
           '<button class="layer-btn" data-layer-action="front" data-id="' + el.id + '" title="' + esc(t("bringFront")) + '" ' + (idx === els.length - 1 ? "disabled style=\"opacity:.3\"" : "") + '>↑</button>' +
           '<button class="layer-btn" data-layer-action="back" data-id="' + el.id + '" title="' + esc(t("sendBack")) + '" ' + (idx === 0 ? "disabled style=\"opacity:.3\"" : "") + '>↓</button>' +
+          '<button class="layer-btn' + (el.locked ? " is-locked-on" : "") + '" data-layer-action="lock" data-id="' + el.id + '" title="' + esc(el.locked ? t("unlockEl") : t("lockEl")) + '"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>' +
           '<button class="layer-btn ' + (el.editorHidden ? "is-off" : "") + '" data-layer-action="eye" data-id="' + el.id + '" title="' + (el.editorHidden ? t("showInPreview") : t("hideInPreview")) + '">' + (el.editorHidden ? "◌" : "◉") + '</button>' +
           '<button class="layer-btn" data-layer-action="dup" data-id="' + el.id + '" title="' + esc(t("duplicate")) + ' (Ctrl+D)">⧉</button>' +
           '<button class="layer-btn danger" data-layer-action="del" data-id="' + el.id + '" title="' + esc(t("delete")) + '">×</button>';
@@ -1670,7 +1942,7 @@
         item.appendChild(meta);
         item.appendChild(actions);
         list.appendChild(item);
-      })(els[i], i);
+      })(visibleEls[vi], els.indexOf(visibleEls[vi]));
     }
   }
 
@@ -1701,26 +1973,130 @@
 
   function duplicateElement(id) {
     var scr = currentScreen();
-    var src = null, idx = -1;
-    scr.elements.forEach(function (e, i) { if (e.id === id) { src = e; idx = i; } });
-    if (!src) return;
-    var copy = JSON.parse(JSON.stringify(src));
-    copy.id = presets.uid("el");
-    copy.name = (src.name || t("elementLbl")) + t("copySuffix");
-    copy.x = round3(src.x + 0.3);
-    copy.y = round3(src.y - 0.3);
-    scr.elements.splice(idx + 1, 0, copy);
+    var targets = (selectedIds.length > 1 && selectedIds.indexOf(id) >= 0) ? selectedIds.slice() : [id];
+    var srcs = [];
+    scr.elements.forEach(function (e, i) {
+      if (targets.indexOf(e.id) >= 0) srcs.push({ el: e, idx: i });
+    });
+    if (!srcs.length) return;
+    var copies = [];
+    var insertAt = srcs[srcs.length - 1].idx + 1;
+    srcs.forEach(function (s) {
+      var copy = JSON.parse(JSON.stringify(s.el));
+      copy.id = presets.uid("el");
+      copy.name = (s.el.name || t("elementLbl")) + t("copySuffix");
+      copy.x = round3(s.el.x + 0.3);
+      copy.y = round3(s.el.y - 0.3);
+      scr.elements.splice(insertAt, 0, copy);
+      insertAt++;
+      copies.push(copy.id);
+    });
     commit();
-    selectElement(copy.id);
+    selectedIds = copies;
+    selectedId = copies[copies.length - 1];
+    rightTab = "element";
+    renderPreview();
+    renderLayers();
+    renderProps();
     toast(t("elementDuplicated"));
   }
 
   function deleteElement(id) {
     var scr = currentScreen();
+    var targets = (selectedIds.length > 1 && selectedIds.indexOf(id) >= 0) ? selectedIds.slice() : [id];
     var before = scr.elements.length;
-    scr.elements = scr.elements.filter(function (e) { return e.id !== id; });
+    scr.elements = scr.elements.filter(function (e) { return targets.indexOf(e.id) < 0; });
     if (scr.elements.length === before) return;
-    if (selectedId === id) selectedId = null;
+    pruneSelection();
+    commit();
+    renderAll();
+  }
+
+  function deleteSelected() {
+    if (selectedId) deleteElement(selectedId);
+  }
+
+  function copySelected() {
+    var els = selectedElements();
+    if (!els.length) return;
+    clipboardEls = els.map(function (e) { return JSON.parse(JSON.stringify(e)); });
+    pasteStep = 0;
+    toast(t("elCopied", { n: clipboardEls.length }));
+  }
+  function pasteClipboard() {
+    var scr = currentScreen();
+    if (!scr || !clipboardEls || !clipboardEls.length) { toast(t("nothingToPaste")); return; }
+    pasteStep++;
+    var off = round3(0.3 * pasteStep);
+    var pasted = [];
+    clipboardEls.forEach(function (src) {
+      var copy = JSON.parse(JSON.stringify(src));
+      copy.id = presets.uid("el");
+      copy.name = (src.name || t("elementLbl")) + t("copySuffix");
+      copy.x = round3(Math.max(-8, Math.min(8, src.x + off)));
+      copy.y = round3(Math.max(-5, Math.min(5, src.y - off)));
+      scr.elements.push(copy);
+      pasted.push(copy.id);
+    });
+    commit();
+    selectedIds = pasted;
+    selectedId = pasted[pasted.length - 1];
+    rightTab = "element";
+    renderPreview();
+    renderLayers();
+    renderProps();
+    toast(t("elPasted", { n: pasted.length }));
+  }
+  function selectAllOnScreen() {
+    var scr = currentScreen();
+    if (!scr || !scr.elements.length) return;
+    selectedIds = scr.elements.map(function (e) { return e.id; });
+    selectedId = scr.elements[scr.elements.length - 1].id;
+    rightTab = "element";
+    renderPreview();
+    renderLayers();
+    renderProps();
+  }
+  function groupSelection() {
+    var scr = currentScreen();
+    var els = selectedElements();
+    if (!scr || els.length < 2) { toast(t("nothingToGroup")); return; }
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minIdx = Infinity;
+    els.forEach(function (e) {
+      minX = Math.min(minX, e.x - e.w / 2);
+      maxX = Math.max(maxX, e.x + e.w / 2);
+      minY = Math.min(minY, e.y - e.h / 2);
+      maxY = Math.max(maxY, e.y + e.h / 2);
+      minIdx = Math.min(minIdx, scr.elements.indexOf(e));
+    });
+    var pad = 0.18;
+    var panel = presets.makeElement("panel", {
+      x: round3((minX + maxX) / 2),
+      y: round3((minY + maxY) / 2),
+      w: round3((maxX - minX) + pad * 2),
+      h: round3((maxY - minY) + pad * 2),
+      name: lang === "fr" ? "Groupe" : "Group",
+      label: ""
+    });
+    panel.isGroup = true;
+    panel.locked = false;
+    scr.elements.splice(minIdx, 0, panel);
+    commit();
+    selectedIds = [panel.id].concat(els.map(function (e) { return e.id; }));
+    selectedId = panel.id;
+    rightTab = "element";
+    renderPreview();
+    renderLayers();
+    renderProps();
+    toast(t("groupCreated"));
+  }
+  function ungroupSelection() {
+    var scr = currentScreen();
+    var el = selectedElement();
+    if (!scr || !el || !el.isGroup) return;
+    scr.elements = scr.elements.filter(function (e) { return e.id !== el.id; });
+    selectedId = null;
+    selectedIds = [];
     commit();
     renderAll();
   }
@@ -1766,6 +2142,9 @@
     }
 
     var html = "";
+    if (selectedIds.length > 1) {
+      html += '<div class="prop-section multi-note"><p class="sub-note">' + t("multiSelected", { n: selectedIds.length }) + '</p></div>';
+    }
     html += '<div class="prop-section">';
     html += '<span class="type-badge">' + esc(typeLabel(el.type)) + '</span>';
     html += textField(t("nameField"), "name", el.name || "", t("namePh"));
@@ -1832,6 +2211,7 @@
     }
 
     html += '<div class="prop-section"><h3>' + t("organizeSection") + '</h3>';
+    html += checkField(t("lockEl"), "locked", !!el.locked);
     html += checkField(t("hideEditorField"), "editorHidden", !!el.editorHidden);
     html += '<p class="sub-note">' + t("editorHiddenNoteHtml") + '</p>';
     html += '<div class="field" style="margin-top:12px"><div class="btn-row">' +
@@ -1933,7 +2313,57 @@
     html += '<p class="sub-note">' + t("textLiftNoteHtml") + '</p>';
     html += '<p class="sub-note">' + t("worldNoteHtml") + '</p>';
     html += '</div>';
+    html += diagnosticsHtml();
     return html;
+  }
+
+  function diagnosticsHtml() {
+    var problems = collectDiagnostics();
+    var html = '<div class="prop-section"><h3>' + t("diagTitle") + '</h3>';
+    if (!problems.length) {
+      html += '<p class="diag-ok">' + t("diagOk") + '</p>';
+    } else {
+      html += '<ul class="diag-list">';
+      problems.forEach(function (pr) { html += '<li>' + esc(pr) + '</li>'; });
+      html += '</ul>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function collectDiagnostics() {
+    var out = [];
+    var reachable = {};
+    var queue = [project.startScreenId];
+    var guard = 0;
+    while (queue.length && guard++ < 10000) {
+      var sid = queue.shift();
+      if (reachable[sid]) continue;
+      reachable[sid] = true;
+      var scr0 = null;
+      project.screens.forEach(function (s) { if (s.id === sid) scr0 = s; });
+      if (!scr0) continue;
+      scr0.elements.forEach(function (e) {
+        if (e.type === "button" && e.actionType === "goto" && e.actionTarget && !reachable[e.actionTarget]) queue.push(e.actionTarget);
+      });
+    }
+    project.screens.forEach(function (s) {
+      if (!s.elements.length) out.push(t("diagScreenEmpty", { name: s.name }));
+      else if (s.id !== project.startScreenId && !reachable[s.id] && project.screens.length > 1) {
+        out.push(t("diagScreenUnreachable", { name: s.name }));
+      }
+      s.elements.forEach(function (e) {
+        if (e.type !== "button") return;
+        var lbl = e.label || e.name || "?";
+        if (!e.actionType || e.actionType === "none") out.push(t("diagBtnNoAction", { label: lbl }));
+        else if (e.actionType === "goto" && !screenById(e.actionTarget)) out.push(t("diagBtnNoTarget", { label: lbl }));
+        else if (e.actionType === "custom" && String(e.customCode || "").trim()) {
+          try { new Function("p", "api", e.customCode); }
+          catch (err) { out.push(t("diagCustomSyntax", { label: lbl, err: err && err.message ? err.message : String(err) })); }
+        }
+      });
+    });
+    return out;
   }
 
   /* Entrées du panneau : délégation (le HTML est régénéré à chaque rendu) */
@@ -2134,7 +2564,7 @@
 
   function renderCode() {
     currentCode = codegen.generateBloxdCode(project, lang);
-    $("#codeOut").textContent = currentCode;
+    renderCodeOutput();
     var lines = currentCode.split("\n").length;
     $("#codeMeta").textContent =
       t("screensCount", { n: project.screens.length }) + " • " +
@@ -2157,11 +2587,261 @@
     }
   }
 
+  function highlightCode(code) {
+    var escHtml = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return escHtml.replace(/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|\b(function|return|var|let|const|if|else|for|while|do|switch|case|break|continue|new|typeof|instanceof|in|of|true|false|null|undefined)\b|(\b\d+(?:\.\d+)?\b)/g, function (m, com, str, kw, num) {
+      if (com) return '<span class="tk-c">' + com + '</span>';
+      if (str) return '<span class="tk-s">' + str + '</span>';
+      if (kw) return '<span class="tk-k">' + kw + '</span>';
+      if (num) return '<span class="tk-n">' + num + '</span>';
+      return m;
+    });
+  }
+  function renderCodeOutput() {
+    var out = $("#codeOut");
+    if (!out) return;
+    var html = highlightCode(currentCode);
+    if (codeSearchQuery) {
+      var qEsc = codeSearchQuery.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      var q = qEsc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      var rx = new RegExp("(" + q + ")", "gi");
+      html = html.split(/(<[^>]*>)/g).map(function (part) {
+        if (part.charAt(0) === "<") return part;
+        return part.replace(rx, "<mark>$1</mark>");
+      }).join("");
+    }
+    out.innerHTML = html;
+    if (codeSearchQuery) {
+      var firstMark = out.querySelector("mark");
+      if (firstMark && firstMark.scrollIntoView) {
+        try { firstMark.scrollIntoView({ block: "center" }); } catch (e) {}
+      }
+    }
+  }
+
+  /* ---------------- Vues (rail) / panneaux latéraux ---------------- */
+
+  function syncRail() {
+    var active = currentModalView || (playerMode ? "preview" : (consoleOpen ? "console" : "editor"));
+    $$(".rail-btn").forEach(function (b) {
+      b.classList.toggle("is-active", b.dataset.view === active);
+    });
+  }
+  function closeAllModals() {
+    ["#codeModal", "#templatesModal", "#helpModal", "#aboutModal"].forEach(function (sel) {
+      var m = $(sel);
+      if (m) m.hidden = true;
+    });
+    currentModalView = null;
+  }
+  function openViewModal(sel, view) {
+    closeAllModals();
+    var m = $(sel);
+    if (m) m.hidden = false;
+    currentModalView = view;
+    syncRail();
+  }
+  function closeTopModal() {
+    var any = false;
+    ["#codeModal", "#templatesModal", "#helpModal", "#aboutModal"].forEach(function (sel) {
+      var m = $(sel);
+      if (m && !m.hidden) { m.hidden = true; any = true; }
+    });
+    if (any) { currentModalView = null; syncRail(); }
+    return any;
+  }
+  function switchView(view) {
+    if (view === "preview") {
+      closeAllModals();
+      consoleOpen = false;
+      setPlayerMode(!playerMode);
+      syncRail();
+      return;
+    }
+    if (playerMode) setPlayerMode(false);
+    if (view === "editor") {
+      closeAllModals();
+      consoleOpen = false;
+      var lp = $("#playerLogPanel");
+      if (lp) lp.hidden = true;
+      syncRail();
+      renderPreview();
+      return;
+    }
+    if (view === "console") {
+      closeAllModals();
+      consoleOpen = true;
+      var lp2 = $("#playerLogPanel");
+      if (lp2) lp2.hidden = false;
+      syncRail();
+      renderPreview();
+      return;
+    }
+    if (view === "code") { openCode(); return; }
+    if (view === "templates") { openViewModal("#templatesModal", "templates"); return; }
+    if (view === "help") { openViewModal("#helpModal", "help"); return; }
+    if (view === "about") { openViewModal("#aboutModal", "about"); return; }
+    if (view === "project") {
+      closeAllModals();
+      rightTab = "project";
+      expandPanel("right");
+      renderProps();
+      currentModalView = "project";
+      syncRail();
+      return;
+    }
+  }
+
+  var PANEL_STORE = {
+    leftW: "bloxd-ui-editor-left-w", rightW: "bloxd-ui-editor-right-w",
+    leftC: "bloxd-ui-editor-left-collapsed", rightC: "bloxd-ui-editor-right-collapsed"
+  };
+  function storedPanelWidth(side) {
+    var def = side === "left" ? 268 : 292;
+    try {
+      var v = parseInt(localStorage.getItem(side === "left" ? PANEL_STORE.leftW : PANEL_STORE.rightW), 10);
+      if (isFinite(v) && v >= 200 && v <= 440) return v;
+    } catch (e) {}
+    return def;
+  }
+  function storePanelValue(key, val) {
+    try { localStorage.setItem(key, String(val)); } catch (e) {}
+  }
+  function syncCollapseBtns() {
+    var main = $("#appMain");
+    if (!main) return;
+    var lb = $("#leftCollapseBtn"), rb = $("#rightCollapseBtn");
+    if (lb) lb.textContent = main.classList.contains("left-collapsed") ? "›" : "‹";
+    if (rb) rb.textContent = main.classList.contains("right-collapsed") ? "‹" : "›";
+  }
+  function applyPanelLayout() {
+    var main = $("#appMain");
+    if (!main) return;
+    main.style.setProperty("--left-w", storedPanelWidth("left") + "px");
+    main.style.setProperty("--right-w", storedPanelWidth("right") + "px");
+    var lc = false, rc = false;
+    try {
+      lc = localStorage.getItem(PANEL_STORE.leftC) === "1";
+      rc = localStorage.getItem(PANEL_STORE.rightC) === "1";
+    } catch (e) {}
+    main.classList.toggle("left-collapsed", lc);
+    main.classList.toggle("right-collapsed", rc);
+    syncCollapseBtns();
+  }
+  function setPanelCollapsed(side, on) {
+    var main = $("#appMain");
+    if (!main) return;
+    main.classList.toggle(side === "left" ? "left-collapsed" : "right-collapsed", !!on);
+    storePanelValue(side === "left" ? PANEL_STORE.leftC : PANEL_STORE.rightC, on ? "1" : "0");
+    syncCollapseBtns();
+    renderPreview();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(function () { renderPreview(); });
+  }
+  function togglePanel(side) {
+    var main = $("#appMain");
+    if (!main) return;
+    var cls = side === "left" ? "left-collapsed" : "right-collapsed";
+    setPanelCollapsed(side, !main.classList.contains(cls));
+  }
+  function expandPanel(side) {
+    var main = $("#appMain");
+    if (!main) return;
+    var cls = side === "left" ? "left-collapsed" : "right-collapsed";
+    if (main.classList.contains(cls)) setPanelCollapsed(side, false);
+  }
+  function bindResizer(id, side) {
+    var rz = $(id);
+    if (!rz) return;
+    rz.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest("button")) return;
+      e.preventDefault();
+      var main = $("#appMain");
+      if (!main) return;
+      var startX = e.clientX;
+      var startW = storedPanelWidth(side);
+      var lastW = startW;
+      var prop = side === "left" ? "--left-w" : "--right-w";
+      document.body.classList.add("is-resizing");
+      rz.classList.add("is-dragging");
+      function move(ev) {
+        var d = ev.clientX - startX;
+        var w = side === "left" ? startW + d : startW - d;
+        lastW = Math.max(200, Math.min(440, Math.round(w)));
+        main.style.setProperty(prop, lastW + "px");
+      }
+      function up() {
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", up);
+        document.body.classList.remove("is-resizing");
+        rz.classList.remove("is-dragging");
+        storePanelValue(side === "left" ? PANEL_STORE.leftW : PANEL_STORE.rightW, lastW);
+        renderPreview();
+      }
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", up);
+    });
+  }
+
+  function filterTemplates(q) {
+    var needle = (q || "").trim().toLowerCase();
+    $$("#templatesModal .template-card").forEach(function (card) {
+      card.hidden = needle ? card.textContent.toLowerCase().indexOf(needle) < 0 : false;
+    });
+  }
+
+  var SHORTCUTS = [
+    ["Ctrl+Z", "Ctrl+Z", "scUndo"],
+    ["Ctrl+Y / Ctrl+Maj+Z", "Ctrl+Y / Ctrl+Shift+Z", "scRedo"],
+    ["Ctrl+D", "Ctrl+D", "scDup"],
+    ["Suppr / Retour", "Del / Backspace", "scDel"],
+    ["Ctrl+C", "Ctrl+C", "scCopy"],
+    ["Ctrl+V", "Ctrl+V", "scPaste"],
+    ["Ctrl+A", "Ctrl+A", "scSelectAll"],
+    ["Ctrl+G", "Ctrl+G", "scGroup"],
+    ["Ctrl+Maj+G", "Ctrl+Shift+G", "scUngroup"],
+    ["← ↑ ↓ →", "← ↑ ↓ →", "scNudge"],
+    ["Maj + flèches", "Shift + arrows", "scNudgeBig"],
+    ["Ctrl++", "Ctrl++", "scZoomIn"],
+    ["Ctrl+-", "Ctrl+-", "scZoomOut"],
+    ["Ctrl+0", "Ctrl+0", "scZoomReset"],
+    ["F", "F", "scFit"],
+    ["Espace + glisser", "Space + drag", "scPan"],
+    ["Maj + molette", "Shift + wheel", "scZoomIn"],
+    ["Échap", "Escape", "scEscape"],
+    ["F1", "F1", "scHelp"],
+    ["Tab", "Tab", "scPanels"],
+    ["P", "P", "scPreview"],
+    ["Ctrl+Maj+C", "Ctrl+Shift+C", "scCodeView"],
+    ["Ctrl+S", "Ctrl+S", "scSave"]
+  ];
+  function renderShortcuts() {
+    var list = $("#shortcutsList");
+    if (!list) return;
+    list.innerHTML = SHORTCUTS.map(function (s) {
+      return '<div class="sc-row"><kbd>' + esc(lang === "fr" ? s[0] : s[1]) + '</kbd><span>' + esc(t(s[2])) + '</span></div>';
+    }).join("");
+    var q = $("#shortcutsSearch");
+    if (q && q.value) filterShortcuts(q.value);
+  }
+  function filterShortcuts(q) {
+    var needle = (q || "").trim().toLowerCase();
+    $$("#shortcutsList .sc-row").forEach(function (row) {
+      row.hidden = needle ? row.textContent.toLowerCase().indexOf(needle) < 0 : false;
+    });
+  }
+
   function openCode() {
+    closeAllModals();
     renderCode();
     $("#codeModal").hidden = false;
+    currentModalView = "code";
+    syncRail();
   }
-  function closeCode() { $("#codeModal").hidden = true; }
+  function closeCode() {
+    $("#codeModal").hidden = true;
+    if (currentModalView === "code") currentModalView = null;
+    syncRail();
+  }
   function isCodeOpen() { return !$("#codeModal").hidden; }
 
   function download(filename, content, mime) {
@@ -2335,6 +3015,7 @@
 
     // Liste des calques (délégation)
     $("#layersList").addEventListener("click", function (e) {
+      if (suppressLayerClick) { suppressLayerClick = false; return; }
       var btn = e.target.closest ? e.target.closest("[data-layer-action]") : null;
       if (btn) {
         e.stopPropagation();
@@ -2345,6 +3026,7 @@
         if (act === "del") { selectElement(id); deleteElement(id); }
         else if (act === "dup") duplicateElement(id);
         else if (act === "eye") { el.editorHidden = !el.editorHidden; commit(); renderPreview(); renderLayers(); }
+        else if (act === "lock") { el.locked = !el.locked; commit(); renderPreview(); renderLayers(); renderProps(); }
         else if (act === "front") { selectElement(id); moveInOrder(el, 1); }
         else if (act === "back") { selectElement(id); moveInOrder(el, -1); }
         return;
@@ -2355,8 +3037,8 @@
         var layerId = item.dataset.id;
         var isDoubleLayer = lastLayerClick.id === layerId && (nowLayer - lastLayerClick.time) < DOUBLE_CLICK_MS;
         lastLayerClick = { id: layerId, time: nowLayer };
-        if (isDoubleLayer) startInlineEdit(layerId);
-        else selectElement(layerId);
+        if (isDoubleLayer && !e.shiftKey) startInlineEdit(layerId);
+        else selectElement(layerId, false, e.shiftKey);
       }
     });
 
@@ -2365,6 +3047,162 @@
       if (item) startInlineEdit(item.dataset.id);
     });
     $("#layersList").addEventListener("contextmenu", onLayersContextMenu);
+    // Rail de navigation des vues
+    $$(".rail-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { switchView(btn.dataset.view); });
+    });
+    $$(".modal-close-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var ov = btn.closest ? btn.closest(".modal-overlay") : null;
+        if (ov) ov.hidden = true;
+        currentModalView = null;
+        syncRail();
+      });
+    });
+    ["#codeModal", "#templatesModal", "#helpModal", "#aboutModal"].forEach(function (sel) {
+      var ov = $(sel);
+      if (ov) ov.addEventListener("click", function (e) {
+        if (e.target === ov) closeTopModal();
+      });
+    });
+
+    // Panneaux latéraux : redimensionnement + repli
+    bindResizer("#resizerLeft", "left");
+    bindResizer("#resizerRight", "right");
+    var lcb = $("#leftCollapseBtn");
+    if (lcb) lcb.addEventListener("click", function () { togglePanel("left"); });
+    var rcb = $("#rightCollapseBtn");
+    if (rcb) rcb.addEventListener("click", function () { togglePanel("right"); });
+
+    // Recherches (éléments, templates, raccourcis, code) et filtre console
+    var lsEl = $("#layersSearch");
+    if (lsEl) lsEl.addEventListener("input", function (e) { layersFilter = e.target.value; renderLayers(); });
+    var tplEl = $("#tplSearch");
+    if (tplEl) tplEl.addEventListener("input", function (e) { filterTemplates(e.target.value); });
+    var scEl = $("#shortcutsSearch");
+    if (scEl) scEl.addEventListener("input", function (e) { filterShortcuts(e.target.value); });
+    var csEl = $("#codeSearch");
+    if (csEl) csEl.addEventListener("input", function (e) { codeSearchQuery = e.target.value; renderCodeOutput(); });
+    var cfEl = $("#consoleFilter");
+    if (cfEl) cfEl.addEventListener("change", function (e) { consoleFilterKind = e.target.value || "all"; renderPlayerLog(); });
+
+    // Sections de propriétés repliables
+    $("#propPanel").addEventListener("click", function (e) {
+      var h = e.target.closest ? e.target.closest(".prop-section > h3") : null;
+      if (!h) return;
+      var sec = h.parentElement;
+      if (sec) sec.classList.toggle("is-collapsed");
+    });
+
+    // Glisser-déposer dans la liste des calques (réordonnancement visuel)
+    $("#layersList").addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest(".layer-btn")) return;
+      var item = e.target.closest ? e.target.closest(".layer-item") : null;
+      if (!item) return;
+      var dragId = item.dataset.id;
+      var startX = e.clientX, startY = e.clientY, started = false;
+      item._dropTarget = null; item._dropBefore = false;
+      function clearMarks() {
+        $$(".layer-item.drag-over-before, .layer-item.drag-over-after").forEach(function (n) {
+          n.classList.remove("drag-over-before", "drag-over-after");
+        });
+      }
+      function move(ev) {
+        if (!started && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 5) {
+          started = true;
+          item.classList.add("dragging");
+        }
+        if (!started) return;
+        clearMarks();
+        var over = document.elementFromPoint ? document.elementFromPoint(ev.clientX, ev.clientY) : null;
+        var target = over && over.closest ? over.closest(".layer-item") : null;
+        if (!target || target === item) { item._dropTarget = null; return; }
+        var r = target.getBoundingClientRect();
+        var before = ev.clientY < r.top + r.height / 2;
+        target.classList.add(before ? "drag-over-before" : "drag-over-after");
+        item._dropTarget = target.dataset.id;
+        item._dropBefore = before;
+      }
+      function up() {
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", up);
+        item.classList.remove("dragging");
+        clearMarks();
+        if (!started) return;
+        suppressLayerClick = true;
+        if (!item._dropTarget || item._dropTarget === dragId) { item._dropTarget = null; return; }
+        var scr = currentScreen();
+        if (!scr) return;
+        var fromIdx = -1, toIdx = -1;
+        scr.elements.forEach(function (el, i) {
+          if (el.id === dragId) fromIdx = i;
+          if (el.id === item._dropTarget) toIdx = i;
+        });
+        var dropBefore = item._dropBefore;
+        item._dropTarget = null;
+        if (fromIdx < 0 || toIdx < 0) return;
+        // La liste est inversée (premier plan en haut) : « avant » = index supérieur.
+        var insertAt = dropBefore ? toIdx + 1 : toIdx;
+        var moving = scr.elements.splice(fromIdx, 1)[0];
+        if (fromIdx < insertAt) insertAt -= 1;
+        scr.elements.splice(insertAt, 0, moving);
+        commit();
+        renderLayers();
+        renderPreview();
+      }
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", up);
+    });
+
+    // Glisser-déposer des onglets d'écrans (réordonnancement)
+    function clearScreenMarks() {
+      $$(".screen-tab.drag-over-before, .screen-tab.drag-over-after").forEach(function (n) {
+        n.classList.remove("drag-over-before", "drag-over-after");
+      });
+    }
+    $("#screenTabs").addEventListener("dragstart", function (e) {
+      var tab = e.target.closest ? e.target.closest(".screen-tab") : null;
+      if (!tab) return;
+      screenDragId = tab.dataset.screenId;
+      if (e.dataTransfer) {
+        try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", screenDragId); } catch (err) {}
+      }
+    });
+    $("#screenTabs").addEventListener("dragover", function (e) {
+      if (!screenDragId) return;
+      e.preventDefault();
+      clearScreenMarks();
+      var tab = e.target.closest ? e.target.closest(".screen-tab") : null;
+      if (!tab || tab.dataset.screenId === screenDragId) { screenDropInfo = null; return; }
+      var r = tab.getBoundingClientRect();
+      var before = e.clientY < r.top + r.height / 2;
+      tab.classList.add(before ? "drag-over-before" : "drag-over-after");
+      screenDropInfo = { id: tab.dataset.screenId, before: before };
+    });
+    $("#screenTabs").addEventListener("drop", function (e) {
+      e.preventDefault();
+      var dragId2 = screenDragId, info = screenDropInfo;
+      screenDragId = null; screenDropInfo = null;
+      clearScreenMarks();
+      if (!dragId2 || !info) return;
+      var fromIdx = -1, toIdx = -1;
+      project.screens.forEach(function (s, i) {
+        if (s.id === dragId2) fromIdx = i;
+        if (s.id === info.id) toIdx = i;
+      });
+      if (fromIdx < 0 || toIdx < 0) return;
+      var insertAt = info.before ? toIdx : toIdx + 1;
+      var moving = project.screens.splice(fromIdx, 1)[0];
+      if (fromIdx < insertAt) insertAt -= 1;
+      project.screens.splice(insertAt, 0, moving);
+      commit();
+      renderScreenTabs();
+    });
+    $("#screenTabs").addEventListener("dragend", function () {
+      screenDragId = null; screenDropInfo = null;
+      clearScreenMarks();
+    });
+
 
     // Panneau de propriétés (délégation)
     var propPanel = $("#propPanel");
@@ -2415,7 +3253,7 @@
       var key = e.key;
       var mod = e.ctrlKey || e.metaKey;
 
-      if (isCodeOpen() && key === "Escape") { closeCode(); return; }
+      if (key === "Escape" && closeTopModal()) { e.preventDefault(); return; }
 
       if (key === "Escape" && !$("#contextMenu").hidden) { e.preventDefault(); hideContextMenu(); return; }
 
@@ -2432,8 +3270,15 @@
         return;
       }
 
+      if (mod && e.shiftKey && (key === "c" || key === "C")) {
+        e.preventDefault();
+        switchView("code");
+        return;
+      }
+
       if (playerMode) {
         if (mod && (key === "d" || key === "D")) { e.preventDefault(); toast(t("quitPreviewToDup")); return; }
+        if ((key === "p" || key === "P") && !mod) { e.preventDefault(); switchView("preview"); return; }
         if (key === "Escape") { e.preventDefault(); setPlayerMode(false); }
         else if ((key === "r" || key === "R") && !mod) {
           var tag0 = document.activeElement && document.activeElement.tagName;
@@ -2463,6 +3308,20 @@
         active.tagName === "SELECT" || active.isContentEditable);
       if (typing) return;
 
+      if (mod && (key === "=" || key === "+")) { e.preventDefault(); setZoom(zoom + 0.15); return; }
+      if (mod && (key === "-" || key === "_")) { e.preventDefault(); setZoom(zoom - 0.15); return; }
+      if (mod && key === "0") { e.preventDefault(); setZoom(1); return; }
+      if (mod && (key === "a" || key === "A")) { e.preventDefault(); selectAllOnScreen(); return; }
+      if (mod && (key === "c" || key === "C")) { e.preventDefault(); copySelected(); return; }
+      if (mod && (key === "v" || key === "V")) { e.preventDefault(); pasteClipboard(); return; }
+      if (mod && e.shiftKey && (key === "g" || key === "G")) { e.preventDefault(); ungroupSelection(); return; }
+      if (mod && (key === "g" || key === "G")) { e.preventDefault(); groupSelection(); return; }
+      if (key === "F1") { e.preventDefault(); switchView("help"); return; }
+      if (key === "Tab") { e.preventDefault(); togglePanel("left"); togglePanel("right"); return; }
+      if ((key === "f" || key === "F") && !mod) { e.preventDefault(); setZoom(1); return; }
+      if ((key === "p" || key === "P") && !mod) { e.preventDefault(); switchView("preview"); return; }
+      if (key === " ") { e.preventDefault(); spaceHeld = true; return; }
+
       var el = selectedElement();
       if (!el) {
         if (key === "Escape") selectElement(null);
@@ -2470,24 +3329,31 @@
       }
       if (key === "Delete" || key === "Backspace") {
         e.preventDefault();
-        deleteElement(el.id);
+        deleteSelected();
         return;
       }
       var step = e.shiftKey ? 0.25 : 0.05;
-      var handled = true;
-      if (key === "ArrowLeft") el.x = round3(el.x - step);
-      else if (key === "ArrowRight") el.x = round3(el.x + step);
-      else if (key === "ArrowUp") el.y = round3(el.y + step);
-      else if (key === "ArrowDown") el.y = round3(el.y - step);
-      else if (key === "Escape") { selectElement(null); handled = false; }
-      else handled = false;
+      var dxN = 0, dyN = 0;
+      if (key === "ArrowLeft") dxN = -step;
+      else if (key === "ArrowRight") dxN = step;
+      else if (key === "ArrowUp") dyN = step;
+      else if (key === "ArrowDown") dyN = -step;
+      else if (key === "Escape") { selectElement(null); return; }
+      else return;
 
-      if (handled) {
-        e.preventDefault();
-        renderPreview();
-        syncPropValues();
-        scheduleCommit();
-      }
+      e.preventDefault();
+      selectedElements().forEach(function (e2) {
+        if (e2.locked) return;
+        e2.x = round3(e2.x + dxN);
+        e2.y = round3(e2.y + dyN);
+      });
+      renderPreview();
+      syncPropValues();
+      scheduleCommit();
+    });
+
+    window.addEventListener("keyup", function (e) {
+      if (e.key === " ") spaceHeld = false;
     });
 
     var resizeTimer = null;
@@ -2514,6 +3380,8 @@
       if (first) selectedId = first.id;
     }
     bindEvents();
+    applyPanelLayout();
+    syncRail();
     resetHistory();
     renderAll();
     saveNow();

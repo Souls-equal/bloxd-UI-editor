@@ -19,7 +19,7 @@
           type: "button", name: "Bouton", x: 0, y: 0, w: 3.3, h: 0.78, depth: 0.16,
           fill: "#0c1b33", borderEnabled: true, borderColor: "#273e5e", borderSize: 0.125,
           emissive: 0.55, label: "BOUTON", labelSize: 38, labelColor: "#f4f8ff",
-          labelBold: true, labelOffsetY: 0,
+          labelBold: true, labelOffsetY: 0, locked: false,
           actionType: "none", actionTarget: "", customCode: "", clickPad: 0.15
         };
       case "panel":
@@ -27,7 +27,7 @@
           type: "panel", name: "Panneau", x: 0, y: 0, w: 4.4, h: 2.8, depth: 0.2,
           fill: "#081429", borderEnabled: true, borderColor: "#274060", borderSize: 0.1,
           emissive: 0.45, label: "", labelSize: 44, labelColor: "#edf5ff",
-          labelBold: true, labelOffsetY: 0.9,
+          labelBold: true, labelOffsetY: 0.9, locked: false,
           actionType: "none", actionTarget: "", customCode: "", clickPad: 0
         };
       case "text":
@@ -35,7 +35,7 @@
           type: "text", name: "Texte", x: 0, y: 0, w: 3, h: 0.6, depth: 0.001,
           fill: "#000000", borderEnabled: false, borderColor: "#000000", borderSize: 0,
           emissive: 0, label: "Texte", labelSize: 40, labelColor: "#f4f8ff",
-          labelBold: true, labelOffsetY: 0,
+          labelBold: true, labelOffsetY: 0, locked: false,
           actionType: "none", actionTarget: "", customCode: "", clickPad: 0
         };
       case "decor":
@@ -43,7 +43,7 @@
           type: "decor", name: "Barre décorative", x: 0, y: 0, w: 0.9, h: 0.04, depth: 0.025,
           fill: "#4b97da", borderEnabled: false, borderColor: "#4b97da", borderSize: 0,
           emissive: 0.55, label: "", labelSize: 30, labelColor: "#f4f8ff",
-          labelBold: true, labelOffsetY: 0,
+          labelBold: true, labelOffsetY: 0, locked: false,
           actionType: "none", actionTarget: "", customCode: "", clickPad: 0
         };
       default:
@@ -433,6 +433,8 @@
           if (raw) for (var k2 in raw) if (Object.prototype.hasOwnProperty.call(raw, k2)) el[k2] = raw[k2];
           el.id = (raw && raw.id) ? String(raw.id) : uid("el");
           if (["panel", "button", "text", "decor"].indexOf(el.type) === -1) el.type = "panel";
+          el.locked = !!el.locked;
+          el.isGroup = !!el.isGroup;
           el.x = num(el.x, 0); el.y = num(el.y, 0);
           el.w = Math.max(0.01, num(el.w, 1)); el.h = Math.max(0.01, num(el.h, 0.5));
           el.depth = Math.max(0.001, num(el.depth, 0.1));
