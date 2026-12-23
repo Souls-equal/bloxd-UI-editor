@@ -129,6 +129,7 @@ et que la validation détecte les cibles supprimées.
 
 - Tous les meshes sont des `Box` créés via `api.attemptCreateMeshEntity("Box", …)`, à l'identique de l'exemple.
 - **Origine des meshes Box** : dans Bloxd, la position d'un mesh correspond au **bas** de la boîte (vérifié en jeu : un panneau placé à y = 9 a son bord inférieur à y = 9 et monte sur toute sa hauteur). Le générateur décale donc chaque boîte de `−hauteur/2` pour la centrer comme dans l'éditeur — bordure et remplissage séparément.
+- **Clics** : la détection utilise en priorité les coordonnées précises du clic fournies par Bloxd (`x, y, z` des événements), directement ou projetées sur le plan du bouton — car la direction de visée (`getPlayerFacingInfo`) ne suit pas toujours le curseur en caméra fixe, ce qui ratait les boutons excentrés. Le mesh touché (`targetEId`) et la visée servent de replis.
 - **Échelle réelle** : avec FOV 65 (vertical), la caméra fixe à ~8 unités du plan voit environ **10,2 unités de haut × 18 de large** (16:9), pas le cadre 11 × 6,2 de l'éditeur. L'aperçu joueur projette avec ce vrai FOV, et la validation signale les éléments qui sortent de la zone réellement visible.
 - Les textes sont des meshes quasi ponctuels portant un `nameTagInfo` transparent, comme dans l'exemple.
 - La superposition est gérée par la profondeur Z : les éléments récents (premier plan) sont placés plus près de la caméra.

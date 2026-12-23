@@ -144,4 +144,55 @@ function compiles(code, label) {
   assert(migrated.settings.textLift === 0.05, "textLift migré incorrect : " + migrated.settings.textLift);
 }
 
+// 10. Clic sur un bouton excentré : la détection doit utiliser les coordonnées
+//     précises du clic (x, y, z) fournies par Bloxd, pas seulement la direction
+//     de visée — qui reste au centre quand on clique un bouton en bas à droite.
+{
+  function loadGeneratedWithFacing(dir) {
+    const code = codegen.generateBloxdCode(presets.createDefaultProject());
+    const calls = { options: [], positions: [], visibility: [] };
+    let nextId = 100;
+    const api = {
+      attemptCreateMeshEntity: () => ++nextId,
+      setPosition: (id, pos) => calls.positions.push([id, pos]),
+      getEntitiesInRect: () => [],
+      deleteMeshEntity: () => {},
+      setTargetedPlayerSettingForEveryone: () => {},
+      getPlayerIds: () => [1],
+      setOtherEntitySetting: (p, id, k, v) => calls.visibility.push([id, k, v]),
+      setClientOption: (p, k, v) => calls.options.push([p, k, v]),
+      setVelocity: () => {},
+      getPosition: () => [0, 7.4, 0],
+      // La visée est volontairement à côté (elle ne suit pas le curseur) :
+      getPlayerFacingInfo: () => ({ camPos: [0, 9, 0], dir: dir })
+    };
+    const sandbox = { api: api, console: console };
+    vm.createContext(sandbox);
+    vm.runInContext(code, sandbox);
+    calls.options.length = 0;
+    calls.positions.length = 0;
+    calls.visibility.length = 0;
+    return {
+      sandbox: sandbox,
+      started: () => calls.options.some((c) => c[1] === "gameCamera" && c[2] && c[2].mode === "default")
+    };
+  }
+  const wrongDir = [-0.45, 0.25, 0.86];
+
+  // Clic direct sur la face avant de PLAY (0, 9.7, ~8.11), sans targetEId.
+  let env = loadGeneratedWithFacing(wrongDir);
+  env.sandbox.onPlayerClick(1, false, 0, 9.7, 8.11, null, null);
+  assert(env.started(), "clic direct détecté via les coordonnées du clic");
+
+  // Clic lointain sur le même rayon caméra -> PLAY (point projeté sur le plan du bouton).
+  env = loadGeneratedWithFacing(wrongDir);
+  env.sandbox.onPlayerClick(1, false, 0, 10.37, 16, null, null);
+  assert(env.started(), "clic projeté sur le plan du bouton détecté");
+
+  // Clic dans le vide : rien ne doit se passer.
+  env = loadGeneratedWithFacing(wrongDir);
+  env.sandbox.onPlayerClick(1, false, -8, 14, 20, null, null);
+  assert(!env.started(), "un clic dans le vide ne démarre pas la partie");
+}
+
 console.log("Tous les tests passent ✓");
