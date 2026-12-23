@@ -61,7 +61,8 @@
   var playerAutoIndex = 0;
   var inlineEditing = null; // {id, input, original} pendant un double-clic d'édition
   var contextTarget = null;  // cible du menu clic-droit courant
-  var lastClickEl = { id: null, time: 0 };   // dernier pointerdown sur le canevas
+  var DOUBLE_CLICK_MS = 700; // fenêtre du double-clic (délai OS souvent ~500 ms)
+  var lastClickEl = { id: null, time: 0, x: 0, y: 0 };   // dernier pointerdown sur le canevas
   var lastLayerClick = { id: null, time: 0 }; // dernier clic dans la liste des calques
   var scale = 80;
   var dragging = null;
@@ -388,10 +389,12 @@
     // remplace le nœud sous le curseur, ce qui empêche l'événement dblclick natif
     // d'atteindre l'élément dans les vrais navigateurs (surtout pour les textes).
     var nowClick = Date.now();
-    var isDoubleClick = lastClickEl.id === id && (nowClick - lastClickEl.time) < 400;
-    lastClickEl = { id: id, time: nowClick };
+    var clickDist = Math.hypot(e.clientX - lastClickEl.x, e.clientY - lastClickEl.y);
+    var isDoubleClick = lastClickEl.id === id && (nowClick - lastClickEl.time) < DOUBLE_CLICK_MS && clickDist < 40;
+    lastClickEl = { id: id, time: nowClick, x: e.clientX, y: e.clientY };
     if (isDoubleClick) {
       e.preventDefault();
+      lastClickEl = { id: null, time: 0, x: 0, y: 0 };
       if (el.type === "decor") selectElement(id, true);
       else startInlineEdit(id);
       return;
@@ -805,7 +808,7 @@
     if (!inlineEditing) return;
     var ed = inlineEditing;
     inlineEditing = null;
-    lastClickEl = { id: null, time: 0 };
+    lastClickEl = { id: null, time: 0, x: 0, y: 0 };
     lastLayerClick = { id: null, time: 0 };
     var el = findElement(ed.id);
     if (save && el && el.label !== ed.input.value) {
@@ -821,6 +824,11 @@
     var el = findElement(id);
     if (!el) return;
     if (el.type === "decor") { selectElement(id, true); return; }
+    if (inlineEditing && inlineEditing.id === id) {
+      inlineEditing.input.focus();
+      if (inlineEditing.input.select) inlineEditing.input.select();
+      return;
+    }
     if (inlineEditing) finishInlineEdit(true);
     selectElement(id);
     el = findElement(id);
@@ -1722,7 +1730,7 @@
       if (playerMode) return;
       var node = e.target.closest ? e.target.closest(".el") : null;
       if (node && !node.classList.contains("is-ghost")) { startInlineEdit(node.dataset.id); return; }
-      if (lastClickEl.id && Date.now() - lastClickEl.time < 700) {
+      if (lastClickEl.id && Date.now() - lastClickEl.time < DOUBLE_CLICK_MS) {
         var fbEl = findElement(lastClickEl.id);
         if (fbEl && fbEl.type !== "decor") startInlineEdit(fbEl.id);
       }
@@ -1774,7 +1782,7 @@
       if (item) {
         var nowLayer = Date.now();
         var layerId = item.dataset.id;
-        var isDoubleLayer = lastLayerClick.id === layerId && (nowLayer - lastLayerClick.time) < 400;
+        var isDoubleLayer = lastLayerClick.id === layerId && (nowLayer - lastLayerClick.time) < DOUBLE_CLICK_MS;
         lastLayerClick = { id: layerId, time: nowLayer };
         if (isDoubleLayer) startInlineEdit(layerId);
         else selectElement(layerId);

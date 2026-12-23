@@ -51,6 +51,179 @@
     return JSON.stringify(String(s == null ? "" : s));
   }
 
+  // Bibliothèque « carriers » fournie par l'utilisateur : un mesh Person
+  // minuscule porte jusqu'à 6 meshes attachés à ses nœuds, qui ne comptent
+  // pas individuellement dans la limite de meshes Bloxd (6x plus de meshes).
+  // Recopiée telle quelle dans le code généré (fonctions meshCreate & co).
+  var MESH_LIBRARY = `const carrier_size = 0.000001
+const carrier_size_cap = 0.0001
+const max_offset_units = 100000000
+const attach_center_origin = true
+const db_prefix = "mc_"
+const node_table = [["TorsoNode", 0, 0.75, 0], ["HeadMesh", 0, 1.4375, 0], ["ArmLeftMesh", 0.3125, 1.3125, 0], ["ArmRightMesh", -0.3125, 1.3125, 0], ["LegLeftMesh", 0.125, 0.75, 0], ["LegRightMesh", -0.125, 0.75, 0]]
+let carriers = null
+let carrier_index = []
+
+function meshJson(raw, fallback) {
+    try { return typeof raw === "string" ? JSON.parse(raw) : fallback } catch (e) { return fallback }
+}
+function meshDbSave(id) { api.setLobbyDbValue(db_prefix + id, JSON.stringify(carriers[id])) }
+function meshIndexSave() { api.setLobbyDbValue(db_prefix + "idx", JSON.stringify(carrier_index)) }
+function meshAlive(id) {
+    try { return !!api.checkValid(id) && !!api.getPosition(id) } catch (e) { return false }
+}
+function meshKill(id) {
+    try { api.deleteMeshEntity(id) } catch (e) {}
+    api.deleteLobbyDbValue(db_prefix + id)
+}
+function meshDrop(id) {
+    meshKill(id)
+    delete carriers[id]
+    carrier_index = carrier_index.filter((v) => v !== id)
+    meshIndexSave()
+}
+
+function meshLoad() {
+    if (carriers) return
+    carriers = {}
+    carrier_index = meshJson(api.getLobbyDbValue(db_prefix + "idx"), [])
+    const keep = []
+    for (const id of carrier_index) {
+        const rec = meshJson(api.getLobbyDbValue(db_prefix + id), null)
+        if (!rec || !meshAlive(id)) { meshKill(id); continue }
+        carriers[id] = rec
+        keep.push(id)
+        const p = api.getPosition(id)
+        if (Math.abs(p[0] - rec.p[0]) + Math.abs(p[1] - rec.p[1]) + Math.abs(p[2] - rec.p[2]) > 0.01) api.setPosition(id, rec.p)
+    }
+    if (keep.length !== carrier_index.length) { carrier_index = keep; meshIndexSave() }
+}
+
+function meshAttach(id, c, ni) {
+    const [type, opts, x, y, z, rot] = c.n[ni]
+    const nd = node_table[ni]
+    const k = 1 / c.s
+    const o = Object.assign({}, opts)
+    if (type === "Box") { o.width *= k; o.height *= k; o.depth *= k }
+    else if (type === "BloxdBlock") o.size = Array.isArray(o.size) ? o.size.map((v) => v * k) : o.size * k
+    else {
+        o.size = (o.size === undefined ? 1 : o.size) * k
+        if (type === "Leaderboard") {
+            if (o.width) o.width *= k
+            if (o.height) o.height *= k
+        }
+    }
+    const half = attach_center_origin && type === "Box" ? opts.height / 2 : 0
+    api.updateEntityNodeMeshAttachment(id, nd[0], type, o, [(x - c.p[0]) * k - nd[1], (y + half - c.p[1]) * k - nd[2], (z - c.p[2]) * k - nd[3]], rot)
+}
+
+function meshFit(id, c, x, y, z) {
+    const need = Math.max(Math.abs(x - c.p[0]), Math.abs(y - c.p[1]), Math.abs(z - c.p[2])) / max_offset_units
+    if (need <= c.s) return 0
+    if (need > carrier_size_cap) return -1
+    c.s = Math.min(carrier_size_cap, need * 2)
+    api.updateMeshEntity(id, "Person", { size: c.s, pose: "standing" })
+    for (let i = 0; i < 6; i++) if (c.n[i]) meshAttach(id, c, i)
+    return 1
+}
+
+function meshParse(handle) {
+    const i = typeof handle === "string" ? handle.lastIndexOf("|") : -1
+    return i < 0 ? null : { id: handle.slice(0, i), ni: +handle.slice(i + 1) }
+}
+
+function meshGet(handle) {
+    const h = meshParse(handle)
+    meshLoad()
+    const c = carriers[h.id]
+    const alive = c && meshAlive(h.id)
+    if (c && !alive) meshDrop(h.id)
+    if (alive && c.n[h.ni]) return { h, c }
+    throw new Error("Mesh handle " + handle + " was not found. Its carrier was lost or the mesh was deleted. Create the mesh again.")
+}
+
+function meshCreate(type, opts, x, y, z, rot, key, name, physics_options, initiator_id) {
+    if (!key) {
+        if (rot && (rot[0] || rot[1] || rot[2])) throw new Error("meshCreate got a rotation but no key. Plain mesh entities cannot be rotated. Pass a key to use a carrier, or remove the rotation.")
+        const plain_id = api.attemptCreateMeshEntity(type, opts, name, physics_options, initiator_id)
+        if (plain_id) api.setPosition(plain_id, x, y, z)
+        return plain_id
+    }
+    if (!["Box", "BloxdBlock", "Person", "Leaderboard"].includes(type)) throw new Error("meshCreate got type " + type + " with a key. Only Box, BloxdBlock, Person and Leaderboard can be attached to carriers. Use one of those, or omit the key.")
+    meshLoad()
+    let id = carrier_index.find((cid) => carriers[cid].k === key && carriers[cid].n.includes(null) && meshFit(cid, carriers[cid], x, y, z) >= 0)
+    if (id === undefined) {
+        id = api.attemptCreateMeshEntity("Person", { size: carrier_size, pose: "standing" }, "", { doPhysics: false })
+        if (!id) throw new Error("meshCreate could not make a carrier because the world is at the mesh entity limit. Delete unused meshes or carriers, then try again.")
+        api.setPosition(id, x, y, z)
+        carriers[id] = { k: key, s: carrier_size, p: [x, y, z], n: [null, null, null, null, null, null] }
+        meshDbSave(id)
+        carrier_index.push(id)
+        meshIndexSave()
+    }
+    const c = carriers[id]
+    const ni = c.n.indexOf(null)
+    c.n[ni] = [type, opts, x, y, z, rot || [0, 0, 0]]
+    meshDbSave(id)
+    meshAttach(id, c, ni)
+    return id + "|" + ni
+}
+
+function meshMove(handle, x, y, z) {
+    if (!meshParse(handle)) return api.setPosition(handle, x, y, z)
+    const { h, c } = meshGet(handle)
+    const m = c.n[h.ni]
+    const old = m.slice(2, 5)
+    m.splice(2, 3, x, y, z)
+    const r = meshFit(h.id, c, x, y, z)
+    if (r < 0) {
+        m.splice(2, 3, ...old)
+        throw new Error("meshMove target is too far from the carrier of " + handle + ". The limit is about " + carrier_size_cap * max_offset_units + " blocks. Delete the mesh and create it at the new position.")
+    }
+    meshDbSave(h.id)
+    if (r === 0) meshAttach(h.id, c, h.ni)
+}
+
+function meshUpdate(handle, type, opts) {
+    if (!meshParse(handle)) return api.updateMeshEntity(handle, type, opts)
+    const { h, c } = meshGet(handle)
+    c.n[h.ni].splice(0, 2, type, opts)
+    meshDbSave(h.id)
+    meshAttach(h.id, c, h.ni)
+}
+
+function meshDelete(handle) {
+    const h = meshParse(handle)
+    if (!h) return api.deleteMeshEntity(handle)
+    meshLoad()
+    const c = carriers[h.id]
+    if (!c || !c.n[h.ni]) return false
+    if (meshAlive(h.id)) api.updateEntityNodeMeshAttachment(h.id, node_table[h.ni][0], null)
+    c.n[h.ni] = null
+    if (c.n.every((m) => !m)) meshDrop(h.id)
+    else meshDbSave(h.id)
+    return true
+}
+
+function meshDeleteKey(key) {
+    meshLoad()
+    carrier_index.filter((cid) => carriers[cid].k === key).forEach(meshDrop)
+}
+
+function meshOnEntityDeleted(eId) {
+    meshLoad()
+    if (carriers[eId]) meshDrop(eId)
+}
+
+function meshRefreshAll() {
+    meshLoad()
+    for (const cid of carrier_index) {
+        const c = carriers[cid]
+        api.setPosition(cid, c.p)
+        for (let i = 0; i < 6; i++) if (c.n[i]) meshAttach(cid, c, i)
+    }
+}`;
+
   function uniqueKey(base, used) {
     var key = base, i = 2;
     while (used[key]) { key = base + "_" + i; i++; }
@@ -254,6 +427,9 @@
     out.push("//  (les nametags Bloxd flottent au-dessus de leur mesh, voir menu.textLift).");
       out.push("//  Meshes Box : dans Bloxd, la position correspond au bas du mesh,");
       out.push("//  les Y des boites sont donc decales de -hauteur/2 (centrage editeur).");
+    out.push("//  Meshes Box portes par des carriers Person (bibliotheque meshCreate");
+    out.push("//  ci-dessous : 6 meshes par carrier, une cle par ecran) pour rester");
+    out.push("//  sous la limite de meshes Bloxd. Les textes restent des meshes simples.");
     out.push("// ============================================================");
     out.push("");
     out.push("let menu = {");
@@ -267,6 +443,7 @@
     out.push("  textLift: " + fmt(textLift) + ", // correction verticale des textes (deja appliquee aux positions ci-dessous)");
     out.push("  refs: {},");
     out.push("  buttons: {},");
+    out.push("  carrierButtons: {},");
     out.push("  buttonActions: " + objLiteral(buttonActions) + ",");
     out.push("  screenButtons: " + objLiteral(screenButtons) + ",");
     out.push("  bounds: " + objLiteral(bounds) + ",");
@@ -278,13 +455,41 @@
     out.push("  lastClick: {}");
     out.push("};");
     out.push("");
-    out.push("let makeMesh = (opts, pos) => {");
-    out.push("  let id = api.attemptCreateMeshEntity(\"Box\", opts)");
-    out.push("  if (id !== null) {");
-    out.push("    api.setPosition(id, pos)");
-    out.push("    menu.allMeshes.push(id)");
+    out.push("// ----- Bibliotheque carriers : 6 meshes portes par carrier Person -----");
+    MESH_LIBRARY.split("\n").forEach(function (line) { out.push(line); });
+    out.push("");
+    out.push("let meshKey = null; // cle carrier courante : un ecran = une cle (visibilite par carrier)");
+    out.push("let entityIdOf = (h) => {");
+    out.push("  let p = meshParse(h);");
+    out.push("  return p ? p.id : h;");
+    out.push("};");
+    out.push("");
+    out.push("// Cree une boite en la portant sur un carrier si possible (6 meshes par");
+    out.push("// carrier, donc bien moins d'entites que la limite Bloxd). centerPos est");
+    out.push("// le CENTRE de la boite : la bibliotheque attache les Box par leur centre,");
+    out.push("// et le repli en mesh simple recalcule le bas de boite (origine Bloxd).");
+    out.push("let makeMesh = (opts, centerPos) => {");
+    out.push("  let id = null;");
+    out.push("  let bottomY = centerPos[1] - ((opts && opts.height) || 0) / 2;");
+    out.push("  if (meshKey) {");
+    out.push("    try { id = meshCreate(\"Box\", opts, centerPos[0], centerPos[1], centerPos[2], null, meshKey); } catch (e) { id = null; }");
     out.push("  }");
-    out.push("  return id");
+    out.push("  if (id === null || id === undefined) {");
+    out.push("    try { id = meshCreate(\"Box\", opts, centerPos[0], bottomY, centerPos[2], null, null); }");
+    out.push("    catch (e) { id = api.attemptCreateMeshEntity(\"Box\", opts); if (id !== null) api.setPosition(id, [centerPos[0], bottomY, centerPos[2]]); }");
+    out.push("  }");
+    out.push("  if (id !== null && id !== undefined) menu.allMeshes.push(id);");
+    out.push("  return id === undefined ? null : id;");
+    out.push("};");
+    out.push("");
+    out.push("// Les textes restent des meshes simples : nameTagInfo se regle sur l'entite");
+    out.push("// porteuse du texte, donc un mesh par texte (pas de carrier partage).");
+    out.push("let makeLabelMesh = (pos) => {");
+    out.push("  let id = null;");
+    out.push("  try { id = meshCreate(\"Box\", { width: 0.001, height: 0.001, depth: 0.001 }, pos[0], pos[1], pos[2], null, null); }");
+    out.push("  catch (e) { id = api.attemptCreateMeshEntity(\"Box\", { width: 0.001, height: 0.001, depth: 0.001 }); if (id !== null) api.setPosition(id, pos); }");
+    out.push("  if (id !== null && id !== undefined) menu.allMeshes.push(id);");
+    out.push("  return id === undefined ? null : id;");
     out.push("};");
     out.push("");
     out.push("let setLabel = (id, str, size, color) => {");
@@ -306,22 +511,34 @@
     out.push("  menu.labels.push([id, str, size, color])");
     out.push("};");
     out.push("");
+    out.push("// Un bouton porte par un carrier partage l'entite du carrier avec d'autres");
+    out.push("// meshes : il est identifie par les coordonnees du clic (handleClick).");
     out.push("let makeButtonMesh = (meshId, key) => {");
-    out.push("  if (meshId !== null) menu.buttons[meshId] = key");
+    out.push("  if (meshId === null || meshId === undefined) return");
+    out.push("  if (meshParse(meshId)) menu.carrierButtons[entityIdOf(meshId)] = key;");
+    out.push("  else menu.buttons[entityIdOf(meshId)] = key;");
     out.push("};");
     out.push("");
     out.push("let setVisible = (p, ids, visible) => {");
+    out.push("  let seen = {};");
     out.push("  for (let i = 0; i < ids.length; i++) {");
-    out.push("    if (ids[i] !== null) api.setOtherEntitySetting(p, ids[i], \"canSee\", visible)");
+    out.push("    if (ids[i] === null || ids[i] === undefined) continue");
+    out.push("    let eid = entityIdOf(ids[i]); // un carrier = une entite pour tous ses meshes");
+    out.push("    if (seen[eid]) continue");
+    out.push("    seen[eid] = true;");
+    out.push("    api.setOtherEntitySetting(p, eid, \"canSee\", visible)");
     out.push("  }");
     out.push("};");
     out.push("");
     out.push("let applyButtonSettings = (p) => {");
+    out.push("  let seen = {};");
     out.push("  for (let i = 0; i < menu.allMeshes.length; i++) {");
-    out.push("    let id = menu.allMeshes[i]");
-    out.push("    let clickable = !!menu.buttons[id]");
-    out.push("    api.setOtherEntitySetting(p, id, \"canAttack\", clickable)");
-    out.push("    api.setOtherEntitySetting(p, id, \"interactable\", clickable)");
+    out.push("    let eid = entityIdOf(menu.allMeshes[i]);");
+    out.push("    if (seen[eid]) continue");
+    out.push("    seen[eid] = true;");
+    out.push("    let clickable = !!menu.buttons[eid] || !!menu.carrierButtons[eid];");
+    out.push("    api.setOtherEntitySetting(p, eid, \"canAttack\", clickable)");
+    out.push("    api.setOtherEntitySetting(p, eid, \"interactable\", clickable)");
     out.push("  }");
     out.push("};");
     out.push("");
@@ -348,6 +565,10 @@
     out.push("};");
     out.push("");
     out.push("let cleanMenu = () => {");
+    out.push("  // Anciens carriers de cette UI (supprimes avant recreation)");
+    screens.forEach(function (s) {
+      out.push("  try { meshDeleteKey(" + jsStr("bloxd-ui-" + screenKeyById[s.id]) + ") } catch (e) {}");
+    });
     out.push("  let ids = api.getEntitiesInRect([" + fmt(minX) + "," + fmt(minY) + "," + fmt(planeZ - 1.2) + "],[" + fmt(maxX) + "," + fmt(maxY) + "," + fmt(planeZ + 1.2) + "])");
     out.push("  for (let i = 0; i < ids.length; i++) api.deleteMeshEntity(ids[i])");
     out.push("};");
@@ -359,6 +580,7 @@
       out.push("");
       out.push("  // ----- Ecran : " + String(s.name).replace(/\n/g, " ") + " (" + sKey + ") -----");
       out.push("  menu.screenMeshes[" + jsStr(sKey) + "] = []");
+      out.push("  meshKey = " + jsStr("bloxd-ui-" + sKey) + " // boites de cet ecran portees par des carriers");
       (s.elements || []).forEach(function (el, idx) {
         var key = elKeyById[el.id];
         var zBase = planeZ + 0.55 - idx * 0.18;
@@ -372,7 +594,7 @@
 
         if (el.type === "text") {
           var tp = worldPos(el, (el.labelOffsetY || 0) + liftFor(el.labelSize));
-          out.push("  menu.refs[" + jsStr(key) + "] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [" + tp[0] + "," + tp[1] + "," + fmt(zText) + "])");
+          out.push("  menu.refs[" + jsStr(key) + "] = makeLabelMesh([" + tp[0] + "," + tp[1] + "," + fmt(zText) + "])");
           out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key) + "])");
           out.push("  addLabel(menu.refs[" + jsStr(key) + "], " + jsStr(el.label || "") + ", " + jsStr(Math.round(parseFloat(el.labelSize) || 38) + "px") + ", " + jsStr(el.labelColor || "#f4f8ff") + ")");
           return;
@@ -388,7 +610,7 @@
           out.push("    width: " + fmt(el.w) + ", height: " + fmt(el.h) + ", depth: " + fmt(depth + 0.04) + ",");
           out.push("    diffuseColor: " + fmtArr(hexToRgb(el.borderColor)) + ",");
           out.push("    emissiveColor: " + fmtArr(emissiveOf(el.borderColor, (parseFloat(el.emissive) || 0) * 0.5)));
-          out.push("  }, [" + wp[0] + "," + fmt(planeY + el.y - el.h / 2) + "," + fmt(zBorder) + "])");
+          out.push("  }, [" + wp[0] + "," + fmt(planeY + el.y) + "," + fmt(zBorder) + "])");
           out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key + "_border") + "])");
           if (el.type === "button") out.push("  makeButtonMesh(menu.refs[" + jsStr(key + "_border") + "], " + jsStr(key) + ")");
         }
@@ -397,13 +619,13 @@
         out.push("    width: " + fmt(fillW) + ", height: " + fmt(fillH) + ", depth: " + fmt(depth) + ",");
         out.push("    diffuseColor: " + fmtArr(hexToRgb(el.fill)) + ",");
         out.push("    emissiveColor: " + fmtArr(emissiveOf(el.fill, el.emissive)));
-        out.push("  }, [" + wp[0] + "," + fmt(planeY + el.y - fillH / 2) + "," + fmt(zFill) + "])");
+        out.push("  }, [" + wp[0] + "," + fmt(planeY + el.y) + "," + fmt(zFill) + "])");
         out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key) + "])");
         if (el.type === "button") out.push("  makeButtonMesh(menu.refs[" + jsStr(key) + "], " + jsStr(key) + ")");
 
         if ((el.type === "button" || el.type === "panel") && String(el.label || "").trim()) {
           var lp = worldPos(el, (el.labelOffsetY || 0) + liftFor(el.labelSize));
-          out.push("  menu.refs[" + jsStr(key + "_text") + "] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [" + lp[0] + "," + lp[1] + "," + fmt(zText) + "])");
+          out.push("  menu.refs[" + jsStr(key + "_text") + "] = makeLabelMesh([" + lp[0] + "," + lp[1] + "," + fmt(zText) + "])");
           out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key + "_text") + "])");
           out.push("  addLabel(menu.refs[" + jsStr(key + "_text") + "], " + jsStr(el.label) + ", " + jsStr(Math.round(parseFloat(el.labelSize) || 38) + "px") + ", " + jsStr(el.labelColor || "#f4f8ff") + ")");
         }
@@ -520,8 +742,16 @@
     out.push("");
     out.push("let handleClick = (p, targetEId, hitX, hitY, hitZ) => {");
     out.push("  if (!menu.active[p]) return");
+    out.push("  // Les meshes portes par un carrier partagent l'entite du carrier :");
+    out.push("  // targetEId ne dit pas quel bouton a ete touche. Les coordonnees");
+    out.push("  // precises du clic tranchent d'abord ; le mesh touche ne sert que");
+    out.push("  // de repli pour les meshes simples.");
+    out.push("  if (typeof hitX === \"number\" && typeof hitY === \"number\" && typeof hitZ === \"number\") {");
+    out.push("    let hitKey = raycastMenu(p, hitX, hitY, hitZ)");
+    out.push("    if (hitKey) { activateAction(p, hitKey); return }");
+    out.push("  }");
     out.push("  if (targetEId !== null && targetEId !== undefined) {");
-    out.push("    let key = menu.buttons[targetEId]");
+    out.push("    let key = menu.buttons[entityIdOf(targetEId)]");
     out.push("    if (key) { activateAction(p, key); return }");
     out.push("  }");
     out.push("  let key = raycastMenu(p, hitX, hitY, hitZ)");
@@ -563,7 +793,7 @@
     out.push("};");
     out.push("");
     out.push("onPlayerDamagingMeshEntity = (p, e, damage, item) => {");
-    out.push("  if (menu.buttons[e]) handleClick(p, e)");
+    out.push("  if (menu.buttons[e] || menu.carrierButtons[e]) handleClick(p, e)");
     out.push("};");
     out.push("");
     out.push("onPlayerClick = (p, alt, x, y, z, block, targetEId) => {");
