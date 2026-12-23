@@ -115,6 +115,15 @@
     var fov = Math.round(parseFloat(settings.fov) || 65);
     var blendMs = Math.round(parseFloat(settings.blendMs == null ? 700 : settings.blendMs) || 0);
     var hideHud = settings.hideHud !== false;
+    // Les nametags Bloxd s'affichent un peu plus bas que la position du mesh :
+    // on relève les textes d'autant (proportionnel à la taille de police, réf. 38px)
+    // pour qu'ils apparaissent centrés verticalement, comme dans l'aperçu.
+    var textLift = parseFloat(settings.textLift);
+    if (!isFinite(textLift)) textLift = 0.13;
+    textLift = Math.max(-0.2, Math.min(0.6, textLift));
+    function liftFor(sizePx) {
+      return textLift * ((parseFloat(sizePx) || 38) / 38);
+    }
 
     var screens = project.screens || [];
     var screenById = {};
@@ -206,6 +215,8 @@
     out.push("//  Colle ce code dans un bloc de script Bloxd (//s).");
     out.push("//  Les boutons reconnaissent: aller a un ecran, demarrer,");
     out.push("//  ou du code personnalise (cherche \"Code personnalise\").");
+    out.push("//  Textes releves de " + fmt(textLift) + " unites a 38px (compensation");
+    out.push("//  verticale des nametags Bloxd, voir menu.textLift).");
     out.push("// ============================================================");
     out.push("");
     out.push("let menu = {");
@@ -216,6 +227,7 @@
     out.push("  fov: " + fov + ",");
     out.push("  blendMs: " + blendMs + ",");
     out.push("  hideHud: " + (hideHud ? "true" : "false") + ",");
+    out.push("  textLift: " + fmt(textLift) + ", // correction verticale des textes (deja appliquee aux positions ci-dessous)");
     out.push("  refs: {},");
     out.push("  buttons: {},");
     out.push("  buttonActions: " + objLiteral(buttonActions) + ",");
@@ -322,7 +334,7 @@
         out.push("  // " + typeLabel + " : " + String(el.name || key).replace(/\n/g, " "));
 
         if (el.type === "text") {
-          var tp = worldPos(el, el.labelOffsetY || 0);
+          var tp = worldPos(el, (el.labelOffsetY || 0) + liftFor(el.labelSize));
           out.push("  menu.refs[" + jsStr(key) + "] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [" + tp[0] + "," + tp[1] + "," + fmt(zText) + "])");
           out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key) + "])");
           out.push("  addLabel(menu.refs[" + jsStr(key) + "], " + jsStr(el.label || "") + ", " + jsStr(Math.round(parseFloat(el.labelSize) || 38) + "px") + ", " + jsStr(el.labelColor || "#f4f8ff") + ")");
@@ -353,7 +365,7 @@
         if (el.type === "button") out.push("  makeButtonMesh(menu.refs[" + jsStr(key) + "], " + jsStr(key) + ")");
 
         if ((el.type === "button" || el.type === "panel") && String(el.label || "").trim()) {
-          var lp = worldPos(el, el.labelOffsetY || 0);
+          var lp = worldPos(el, (el.labelOffsetY || 0) + liftFor(el.labelSize));
           out.push("  menu.refs[" + jsStr(key + "_text") + "] = makeMesh({ width: 0.001, height: 0.001, depth: 0.001 }, [" + lp[0] + "," + lp[1] + "," + fmt(zText) + "])");
           out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key + "_text") + "])");
           out.push("  addLabel(menu.refs[" + jsStr(key + "_text") + "], " + jsStr(el.label) + ", " + jsStr(Math.round(parseFloat(el.labelSize) || 38) + "px") + ", " + jsStr(el.labelColor || "#f4f8ff") + ")");

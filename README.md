@@ -69,7 +69,10 @@ C'est le moyen le plus rapide de valider un parcours menu complet avant d'ouvrir
 ### Onglet Projet
 
 Caméra (position et point visé), position du joueur pendant le menu, position de spawn,
-FOV, transitions, HUD masqué ou non, et plan de l'UI (centre Y, profondeur Z).
+FOV, transitions, HUD masqué ou non, plan de l'UI (centre Y, profondeur Z) et
+**correction verticale des textes** : les nametags Bloxd s'affichent un peu plus bas que
+leur position, le code généré relève donc les textes (proportionnellement à la police,
+0,13 unité à 38 px par défaut) pour un rendu centré verticalement comme dans l'aperçu.
 Les valeurs par défaut reproduisent celles de l'exemple (`camera [0,9,0]`, `lookAt [0,9,8]`, etc.).
 
 ### Templates

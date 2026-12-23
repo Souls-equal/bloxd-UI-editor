@@ -1131,6 +1131,8 @@
     html += projSlider("Champ de vision (FOV)", "fov", st.fov, 40, 100, 1);
     html += '<div class="field"><label>Transition caméra (ms)</label><input class="number-input" style="width:100%" type="number" step="50" min="0" data-proj-field="blendMs" data-kind="float" value="' + esc(st.blendMs) + '"></div>';
     html += '<label class="check-row"><input type="checkbox" data-proj-field="hideHud" ' + (st.hideHud ? "checked" : "") + '> Masquer le HUD pendant le menu</label>';
+    html += projSlider("Correction verticale des textes (unités, à 38 px)", "textLift", (st.textLift == null ? 0.13 : st.textLift), 0, 0.4, 0.01);
+    html += '<p class="sub-note">Dans Bloxd, les textes (nametags) s’affichent un peu <strong>plus bas</strong> que leur position et ne sont donc pas centrés verticalement sur leur bouton. Ce réglage relève les textes dans le code généré pour compenser — l’aperçu de l’éditeur montre le résultat final centré. Augmente la valeur si tes textes restent trop bas en jeu ; l’ajustement fin par élément reste possible avec « Décalage vertical du texte ».</p>';
     html += '<p class="sub-note">Les éléments sont placés en coordonnées monde : <code>x = leur X</code>, <code>y = centre Y + leur Y</code>, autour de <code>Z ≈ plan</code>. L’aperçu est centré en (0, 0).</p>';
     html += '</div>';
     return html;
