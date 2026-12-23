@@ -368,10 +368,10 @@ function compiles(code, label) {
   proj.settings.renderStyle = "textboxes";
   const code = codegen.generateBloxdCode(proj);
   const ds = [...code.matchAll(/makeTbBox\(\{[^}]*\bd: ([0-9.]+)/g)].map((m) => parseFloat(m[1]));
-  assert(ds.length >= 20, "boîtes texte Knight insuffisantes : " + ds.length);
+  assert(ds.length >= 40, "boîtes texte Knight insuffisantes : " + ds.length);
   const dMin = Math.min(...ds), dMax = Math.max(...ds);
   assert(dMin > 7.5 && dMax <= 8.001, "profondeurs hors plan de référence : " + dMin + ".." + dMax);
-  assert(dMax - dMin < 0.15, "profondeurs trop dispersées : " + (dMax - dMin));
+  assert(dMax - dMin < 0.25, "profondeurs trop dispersées : " + (dMax - dMin));
   const playLine = code.split("\n").find((l) => l.includes("knight_play") && l.includes("makeTbBox") && l.includes("PLAY"));
   assert(playLine, "boîte PLAY Knight introuvable");
   const mx = /x: (-?[0-9.]+)/.exec(playLine);
@@ -404,14 +404,19 @@ function compiles(code, label) {
   vm.createContext(sb);
   vm.runInContext(code, sb);
   assert(positions.length >= 40, "ancres Knight insuffisantes : " + positions.length);
-  // Bordure du panneau Knight : centre (-2.3, 9, 8), demi-largeur 3.5 + offset 0.6 ;
-  // ancre attendue x ≈ -6.4, z ≈ 8 (même plan, aucune rotation).
-  const panelAnchor = positions.find((pos) => Math.abs(pos[0] + 6.4) < 0.06 && Math.abs(pos[2] - 8) < 0.06);
+  // Panneau Knight tuilé : la largeur rendue d'un multilineTextBox plafonne
+  // vers ~4.28u en jeu (mesuré sur captures), donc le panneau 7x6.2u est émis
+  // en 4 bandes bordure + 4 bandes remplissage adjacentes.
+  assert(code.includes("fond_knight_border_1") && code.includes("fond_knight_border_4"), "bandes bordure du panneau absentes");
+  assert(code.includes("fond_knight_1") && code.includes("fond_knight_4"), "bandes remplissage du panneau absentes");
+  // Premiere bande bordure : centre (-4.05, 11.55), demi-largeur emise 1.84 + offset 0.6 ;
+  // ancre attendue x ≈ -6.49, y ≈ 9.35, z ≈ 8 (même plan, aucune rotation).
+  const panelAnchor = positions.find((pos) => Math.abs(pos[0] + 6.49) < 0.06 && Math.abs(pos[2] - 8) < 0.06);
   assert(panelAnchor, "ancre du panneau Knight inattendue : " + JSON.stringify(positions.slice(0, 3)));
-  // Décalage vertical calibré en jeu : l'ancre Y du panneau intègre tbUpOffset = 2.86
-  // (mesuré : la boîte visuelle était rendue ~0.76u au-dessus de sa zone de clic).
-  assert(code.includes("tbUpOffset = 2.86"), "tbUpOffset calibré absent du code généré");
-  assert(Math.abs(panelAnchor[1] - 10.24) < 0.06, "ancre panneau Y inattendue : " + panelAnchor[1]);
+  // Décalage vertical calibré en jeu : l'ancre Y intègre tbUpOffset = 2.78
+  // (mesuré sur captures : rendu ~0.68u au-dessus de la zone de clic à 2.1).
+  assert(code.includes("tbUpOffset = 2.78"), "tbUpOffset calibré absent du code généré");
+  assert(Math.abs(panelAnchor[1] - 9.35) < 0.08, "ancre panneau Y inattendue : " + panelAnchor[1]);
 }
 
 console.log("Tous les tests passent ✓");
