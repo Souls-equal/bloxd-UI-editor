@@ -106,17 +106,19 @@ function compiles(code, label) {
 }
 
 // 8. Origine des meshes Box Bloxd : la position correspond au BAS de la boîte.
-//    Le générateur décale donc chaque boîte de -hauteur/2 pour la centrer comme
-//    dans l'éditeur (bordure et remplissage séparément).
+//    Les boîtes portées par un carrier sont attachées par leur centre
+//    (bibliothèque) : le générateur passe donc le CENTRE, et le repli en mesh
+//    simple recalcule le bas (centerPos.y - hauteur/2) dans makeMesh.
 {
   const project = presets.createDefaultProject();
   const code = codegen.generateBloxdCode(project);
-  // PLAY : centre y=9.7 ; bordure h=0.96 -> 9.22 ; remplissage h=0.71 -> 9.345
-  assert(code.includes("[0,9.22,8.29]"), "bordure PLAY non décalée de -h/2");
-  assert(code.includes("[0,9.345,8.19]"), "remplissage PLAY non décalé de -h/2");
-  // Panneau crédits : centre y=9.05 ; bordure h=3.55 -> 7.275 ; remplissage h=3.35 -> 7.375
-  assert(code.includes("[0,7.275,8.65]"), "bordure panneau non décalée de -h/2");
-  assert(code.includes("[0,7.375,8.55]"), "remplissage panneau non décalé de -h/2");
+  // PLAY : centre y=9.7 pour la bordure (z=8.29) comme pour le remplissage (z=8.19)
+  assert(code.includes("[0,9.7,8.29]"), "bordure PLAY non centrée");
+  assert(code.includes("[0,9.7,8.19]"), "remplissage PLAY non centré");
+  // Panneau crédits : centre y=9.05
+  assert(code.includes("[0,9.05,8.65]"), "bordure panneau non centrée");
+  assert(code.includes("[0,9.05,8.55]"), "remplissage panneau non centré");
+  assert(code.includes("bottomY = centerPos[1] - ((opts && opts.height) || 0) / 2"), "repli mesh simple sans conversion bas de boîte");
 }
 
 // 9. Zone visible réelle de la caméra Bloxd au plan de l'UI (FOV vertical 65 à
@@ -201,6 +203,65 @@ function compiles(code, label) {
   env = loadGeneratedWithFacing(wrongDir);
   env.sandbox.onPlayerClick(1, false, -8, 14, 20, null, null);
   assert(!env.started(), "un clic dans le vide ne démarre pas la partie");
+}
+
+// 11. Bibliothèque carriers : les boîtes sont attachées à des Person carriers
+//     (6 par carrier, une clé par écran) pour contourner la limite de meshes
+//     Bloxd ; les textes restent des meshes simples. Le clic sur un carrier
+//     (entité partagée) est résolu par les coordonnées précises du clic.
+{
+  const code = codegen.generateBloxdCode(presets.createDefaultProject());
+  assert(code.includes("function meshCreate"), "bibliothèque carriers absente du code généré");
+  assert(code.includes("carrierButtons"), "carrierButtons absent du code généré");
+  assert(code.includes('meshDeleteKey("bloxd-ui-principal")'), "nettoyage des anciens carriers absent");
+  const db = new Map();
+  const created = [];
+  const positions = new Map();
+  const attachments = [];
+  const settings = [];
+  const options = [];
+  const alive = new Set();
+  let nextId = 500;
+  const api = {
+    attemptCreateMeshEntity: (type) => { const id = ++nextId; created.push({ id: id, type: type }); alive.add(id); positions.set(id, [0, 0, 0]); return id; },
+    setPosition: (id, x, y, z) => { positions.set(id, Array.isArray(x) ? x.slice() : [x, y, z]); },
+    getPosition: (id) => alive.has(id) ? (positions.get(id) || [0, 0, 0]) : null,
+    checkValid: (id) => alive.has(id),
+    getEntitiesInRect: () => [],
+    deleteMeshEntity: (id) => { alive.delete(id); },
+    updateEntityNodeMeshAttachment: (carrier, node, type, opts, off, rot) => attachments.push({ carrier: carrier, node: node, type: type, opts: opts, off: off, rot: rot }),
+    updateMeshEntity: () => {},
+    getLobbyDbValue: (k) => db.has(k) ? db.get(k) : null,
+    setLobbyDbValue: (k, v) => db.set(k, v),
+    deleteLobbyDbValue: (k) => db.delete(k),
+    setTargetedPlayerSettingForEveryone: () => {},
+    getPlayerIds: () => [1],
+    setOtherEntitySetting: (p, id, k, v) => settings.push([p, id, k, v]),
+    setClientOption: (p, k, v) => options.push([p, k, v]),
+    setVelocity: () => {},
+    getPlayerFacingInfo: () => ({ camPos: [0, 9, 0], dir: [-0.45, 0.25, 0.86] })
+  };
+  const sandbox = { api: api, console: console };
+  vm.createContext(sandbox);
+  vm.runInContext(code + "\n;globalThis.__menu = menu;", sandbox);
+  const menu = sandbox.__menu;
+  const carriersCreated = created.filter((c) => c.type === "Person");
+  const plainBoxes = created.filter((c) => c.type === "Box");
+  // Projet par défaut : 10 boîtes (bordures+remplissages+décors) sur 2 carriers
+  // (un par écran) + 7 meshes simples de texte, au lieu de 17 entités avant.
+  assert(carriersCreated.length === 2, "2 carriers attendus (un par écran), obtenu " + carriersCreated.length);
+  assert(attachments.length === 10, "10 meshes attachés attendus, obtenu " + attachments.length);
+  assert(plainBoxes.length === 7, "7 meshes de texte simples attendus, obtenu " + plainBoxes.length);
+  const playHandle = menu.refs["bouton_play"];
+  assert(typeof playHandle === "string" && playHandle.indexOf("|") > 0, "PLAY doit être porté par un carrier, obtenu " + playHandle);
+  const playCarrier = playHandle.slice(0, playHandle.lastIndexOf("|"));
+  assert(menu.carrierButtons[playCarrier], "carrier de PLAY non marqué cliquable");
+  assert(settings.some((c) => String(c[1]) === playCarrier && c[2] === "canSee" && c[3] === true), "visibilité du carrier principal non activée au démarrage");
+  // Clic avec pour cible l'entité carrier (partagée, ambiguë) mais des
+  // coordonnées précises sur PLAY : le départ doit se déclencher.
+  options.length = 0;
+  sandbox.onPlayerClick(1, false, 0, 9.7, 8.11, null, Number(playCarrier));
+  assert(options.some((c) => c[1] === "gameCamera" && c[2] && c[2].mode === "default"), "clic sur carrier non résolu par les coordonnées");
 }
 
 console.log("Tous les tests passent ✓");

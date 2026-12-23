@@ -393,7 +393,10 @@ label.btn { cursor: pointer; }
   touch-action: none;
 }
 .el:hover { box-shadow: 0 0 0 1.5px rgba(140, 195, 245, 0.55); }
-.el.is-selected { box-shadow: 0 0 0 2px #7dbcf5, 0 0 18px rgba(75, 151, 218, 0.35); z-index: 999 !important; }
+/* La sélection ne doit PAS changer l'ordre des plans (pas de z-index ici) :
+   sinon un panneau sélectionné passerait devant les éléments au-dessus de
+   lui et génerait les clics sur ceux-ci. */
+.el.is-selected { box-shadow: 0 0 0 2px #7dbcf5, 0 0 18px rgba(75, 151, 218, 0.35); }
 .el.is-ghost { opacity: 0.15; pointer-events: none; filter: saturate(0.3); }
 .el.is-hidden-preview { border: 1.5px dashed rgba(242, 176, 78, 0.8); border-radius: 3px; background: rgba(242, 176, 78, 0.08); }
 .el.is-outside { box-shadow: 0 0 0 1.5px rgba(229, 97, 92, 0.75); }
