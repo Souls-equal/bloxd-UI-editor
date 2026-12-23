@@ -695,6 +695,9 @@
     $$("[data-i18n-aria]").forEach(function (el) {
       el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
     });
+    $$("[data-i18n-ph]").forEach(function (el) {
+      el.placeholder = t(el.getAttribute("data-i18n-ph"));
+    });
     var lt = $("#langToggle");
     if (lt) lt.setAttribute("aria-pressed", lang === "fr" ? "true" : "false");
     $$(".lang-opt").forEach(function (el) {

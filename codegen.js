@@ -498,16 +498,23 @@ function generateBloxdCode(project, lang) {
     var tbF = vUnit(vSub(lookAt, camera));
     var tbR = vUnit([tbF[2], 0, -tbF[0]]);
     var tbU = vCross(tbF, tbR);
+    // Profondeur de référence UNIQUE : distance caméra -> centre du plan de l'UI.
+    // Toutes les boîtes texte vivent sur ce plan, comme dans l'éditeur : une
+    // profondeur propre à chaque élément les décalerait en perspective en jeu
+    // (les boutons, plus proches, dériveraient par rapport aux panneaux).
+    var tbPlaneDist = vDot(vSub([0, planeY, planeZ], tbEye), tbF);
+    if (!(tbPlaneDist > 0.1)) tbPlaneDist = Math.max(1, Math.abs(planeZ - camera[2]) || 8);
+    var tbSeq = 0;
     function tbConvert(center, wWorld, hWorld) {
       var rel = vSub(center, tbEye);
-      var d = vDot(rel, tbF);
-      if (!(d > 0.1)) d = Math.max(1, Math.abs(planeZ - camera[2]) || 8);
-      var factor = 960 / d; // 3 / (d * (1/320))
+      var factor = 960 / tbPlaneDist; // 3 / (tbPlaneDist * (1/320)) : échelle unique du plan
+      tbSeq++;
+      var d = tbPlaneDist - tbSeq * 0.002; // micro-décalage pour l'ordre de dessin seulement
       return { x: vDot(rel, tbR) * factor, y: vDot(rel, tbU) * factor, w: wWorld * factor, h: hWorld * factor, d: d, factor: factor };
     }
     function tbSizeFor(labelSize, d) {
-      // Proportionnel à l'aperçu éditeur (labelFontPx ≈ taille × 0,011 × échelle)
-      return Math.round(((parseFloat(labelSize) || 38) * 10.56 / d) * 100) / 100;
+      // Proportionnel à l'aperçu éditeur, à la profondeur de référence du plan.
+      return Math.round(((parseFloat(labelSize) || 38) * 10.56 / tbPlaneDist) * 100) / 100;
     }
     function tbLinesOf(label, color) {
       return String(label || "").split("\n").map(function (l) { return [[l, color]]; });
@@ -580,7 +587,7 @@ function generateBloxdCode(project, lang) {
         var zFill = planeZ + 0.55 - idx * 0.18;
         var pad = Math.max(0, parseFloat(el.clickPad) || 0);
         bounds[key] = {
-          z: Math.round(zFill * 1000) / 1000,
+          z: Math.round((tbStyle ? tbPlaneDist : zFill) * 1000) / 1000,
           minX: Math.round((el.x - el.w / 2 - pad) * 1000) / 1000,
           maxX: Math.round((el.x + el.w / 2 + pad) * 1000) / 1000,
           minY: Math.round((planeY + el.y - el.h / 2 - pad) * 1000) / 1000,
