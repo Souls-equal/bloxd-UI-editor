@@ -838,17 +838,6 @@ body.player-mode .el-label { animation: playerFade 0.32s ease both; }
   .brand-text span { display: none; }
 }
 
-@media (max-width: 960px) {
-  body { overflow: auto; }
-  .topbar { flex-wrap: wrap; height: auto; padding: 10px 14px; }
-  .project-name { margin-left: 0; flex: 1; min-width: 140px; }
-  .workspace { display: flex; flex-direction: column; }
-  .stage { order: -1; min-height: 52vh; }
-  .sidebar { overflow: visible; }
-  .sidebar-left { border-right: none; border-top: 1px solid var(--border); }
-  .sidebar-right { border-left: none; border-top: 1px solid var(--border); }
-  .layers-list { max-height: 260px; }
-}
 
 /* =====================================================================
    REDESIGN — nouvelle organisation de l'espace de travail
@@ -1114,4 +1103,20 @@ body.player-mode .stage-footer-right { color: var(--muted-2); }
   body.player-mode .panel-right { display: none; }
   .topbar .btn span { display: none; }
   .topbar #projectName { width: 120px; }
+}
+
+/* Correctifs retour captures : pied de zone, barre joueur, placement de la zone centrale */
+.stage { grid-column: 4; }
+.panel-foot { flex: 0 0 auto; }
+.stage-footer { flex-wrap: wrap; row-gap: 4px; }
+#selectionInfo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage-footer-mid { flex-wrap: wrap; }
+.stage-footer .check-inline { white-space: nowrap; }
+.player-log-head { flex-wrap: wrap; }
+.player-note { min-width: 0; }
+@media (max-width: 1300px) {
+  .stage-footer .ref-hint { display: none; }
+}
+@media (max-width: 1000px) {
+  .stage { grid-column: 2; }
 }
