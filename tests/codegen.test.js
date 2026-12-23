@@ -87,22 +87,22 @@ function compiles(code, label) {
   assert(warnings.some((w) => w.includes("écran supprimé")), "avertissement cible supprimée absent");
 }
 
-// 7. Correction verticale des textes : les labels sont relevés dans le code généré
-//    (les nametags Bloxd s'affichent plus bas que leur position).
+// 7. Correction verticale des textes : les meshes des labels sont abaissés dans
+//    le code généré (les nametags Bloxd flottent ~0,5 unité au-dessus de leur mesh).
 {
   const project = presets.createDefaultProject();
   const code = codegen.generateBloxdCode(project);
   assert(compiles(code), "code avec correction verticale invalide");
-  assert(code.includes("textLift: 0.05"), "textLift absent du menu généré");
-  // PLAY : centre bouton y=9.7, police 38px -> relevé de 0.05 => 9.75
-  assert(code.includes("[0,9.75,"), "label PLAY non relevé de 0.05");
-  // Titre : centre y=10.95, police 52px -> relevé de 0.05 * 52/38 ≈ 0.068 => 11.018
-  assert(code.includes("[0,11.018,"), "titre non relevé proportionnellement");
+  assert(code.includes("textLift: -0.55"), "textLift absent du menu généré");
+  // PLAY : centre bouton y=9.7, police 38px -> abaissement de 0.55 => 9.15
+  assert(code.includes("[0,9.15,"), "label PLAY non abaissé de 0.55");
+  // Titre : centre y=10.95, police 52px -> abaissement de 0.55 * (0,8 + 0,2*52/38) ≈ 0.59 => 10.359
+  assert(code.includes("[0,10.359,"), "titre non abaissé avec le facteur de police");
   // Avec une correction à 0, les labels restent à leur position d'origine.
   project.settings.textLift = 0;
   const codeZero = codegen.generateBloxdCode(project);
   assert(codeZero.includes("[0,9.7,"), "avec textLift=0 le label PLAY devrait rester à 9.7");
-  assert(!codeZero.includes("[0,9.75,"), "avec textLift=0 aucun relevé ne devrait subsister");
+  assert(!codeZero.includes("[0,9.15,"), "avec textLift=0 aucun abaissement ne devrait subsister");
 }
 
 // 8. Origine des meshes Box Bloxd : la position correspond au BAS de la boîte.
@@ -134,14 +134,22 @@ function compiles(code, label) {
   const warnings = codegen.validateProject(project);
   assert(warnings.some((w) => w.includes("zone visible de la caméra Bloxd")), "avertissement zone visible absent");
 
-  // Migration v1 -> v2 : l'ancien textLift 0.13 (pensé pour le bug de pivot) est réduit.
+  // Migration v1 -> v3 : l'ancien textLift 0.13 (positif) devient la compensation
+  // négative mesurée en jeu ; un projet v2 resté à +0,05 est migré de la même façon.
   const migrated = presets.normalizeProject({
     version: 1, name: "Vieux projet",
     settings: { camera: [0, 9, 0], lookAt: [0, 9, 8], playerPos: [0, 7.4, 0], spawnPos: [0, 5, 0], planeY: 9, planeZ: 8, fov: 65, blendMs: 700, hideHud: true, textLift: 0.13 },
     screens: [{ id: "s1", name: "Accueil", elements: [] }]
   });
-  assert(migrated.version === 2, "migration de version absente");
-  assert(migrated.settings.textLift === 0.05, "textLift migré incorrect : " + migrated.settings.textLift);
+  assert(migrated.version === 3, "migration de version absente");
+  assert(migrated.settings.textLift === -0.55, "textLift migré incorrect : " + migrated.settings.textLift);
+  const migratedV2 = presets.normalizeProject({
+    version: 2, name: "Projet v2",
+    settings: { camera: [0, 9, 0], lookAt: [0, 9, 8], playerPos: [0, 7.4, 0], spawnPos: [0, 5, 0], planeY: 9, planeZ: 8, fov: 65, blendMs: 700, hideHud: true, textLift: 0.05 },
+    screens: [{ id: "s1", name: "Accueil", elements: [] }]
+  });
+  assert(migratedV2.version === 3, "migration v2 -> v3 absente");
+  assert(migratedV2.settings.textLift === -0.55, "textLift v2 migré incorrect : " + migratedV2.settings.textLift);
 }
 
 // 10. Clic sur un bouton excentré : la détection doit utiliser les coordonnées
