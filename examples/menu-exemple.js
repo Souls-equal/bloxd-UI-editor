@@ -232,11 +232,34 @@ let createMenu = () => {
   addLabel(menu.refs["bouton_back_text"], "BACK", "28px", "#f4f8ff")
 };
 
-let raycastMenu = (p) => {
+let raycastMenu = (p, hitX, hitY, hitZ) => {
   let info = api.getPlayerFacingInfo(p)
-  if (!info || !info.camPos || !info.dir) return null
   let keys = menu.screenButtons[menu.screen[p]] || []
-  let origin = info.camPos
+  let origin = info && info.camPos ? info.camPos : null
+  // Point clique precis fourni par Bloxd (x, y, z de l'evenement) :
+  // fiable meme si la direction de visee ne suit pas le curseur.
+  if (typeof hitX === "number" && typeof hitY === "number" && typeof hitZ === "number") {
+    let hitResult = null
+    let hitClosest = Infinity
+    for (let i = 0; i < keys.length; i++) {
+      let b = menu.bounds[keys[i]]
+      if (!b) continue
+      let px = hitX
+      let py = hitY
+      if (Math.abs(hitZ - b.z) >= 1.2) {
+        if (!origin || Math.abs(hitZ - origin[2]) < 0.000001) continue
+        let t = (b.z - origin[2]) / (hitZ - origin[2])
+        if (t <= 0) continue
+        px = origin[0] + (hitX - origin[0]) * t
+        py = origin[1] + (hitY - origin[1]) * t
+      }
+      if (px < b.minX || px > b.maxX || py < b.minY || py > b.maxY) continue
+      let dist = Math.abs(b.z - hitZ)
+      if (dist < hitClosest) { hitClosest = dist; hitResult = keys[i] }
+    }
+    if (hitResult) return hitResult
+  }
+  if (!info || !info.camPos || !info.dir) return null
   let dir = info.dir
   if (Math.abs(dir[2]) < 0.000001) return null
   let closest = Infinity
@@ -297,18 +320,20 @@ let activateAction = (p, key) => {
   menu.lastClick[p] = now
   if (action.type === "goto") {
     showScreen(p, action.target)
+  } else if (action.type === "start") {
+    startGame(p)
   } else if (action.type === "custom") {
     // Aucun bouton n'utilise d'action personnalisee pour le moment.
   }
 };
 
-let handleClick = (p, targetEId) => {
+let handleClick = (p, targetEId, hitX, hitY, hitZ) => {
   if (!menu.active[p]) return
   if (targetEId !== null && targetEId !== undefined) {
     let key = menu.buttons[targetEId]
     if (key) { activateAction(p, key); return }
   }
-  let key = raycastMenu(p)
+  let key = raycastMenu(p, hitX, hitY, hitZ)
   if (key) activateAction(p, key)
 };
 
@@ -352,16 +377,16 @@ onPlayerDamagingMeshEntity = (p, e, damage, item) => {
 
 onPlayerClick = (p, alt, x, y, z, block, targetEId) => {
   if (alt) return
-  handleClick(p, targetEId)
+  handleClick(p, targetEId, x, y, z)
 };
 
 onPlayerClickUp = (p, alt, x, y, z, block, targetEId) => {
   if (alt) return
-  handleClick(p, targetEId)
+  handleClick(p, targetEId, x, y, z)
 };
 
 onPlayerAltAction = (p, x, y, z, block, targetEId) => {
-  handleClick(p, targetEId)
+  handleClick(p, targetEId, x, y, z)
 };
 
 onPlayerLeave = (p) => {
