@@ -344,9 +344,11 @@
         layer.appendChild(buildElementNode(el, i, false));
       });
       $("#emptyHint").hidden = !!(scr && scr.elements.length);
+      var visArea = codegen.visibleArea ? codegen.visibleArea(project) : null;
       $("#frameLabel").textContent =
         "Écran « " + scr.name + " » • plan UI " + VIEW_W + " × " + VIEW_H +
-        " • Y ≈ " + num(settings.planeY, 9) + " • Z ≈ " + num(settings.planeZ, 8);
+        " • Y ≈ " + num(settings.planeY, 9) + " • Z ≈ " + num(settings.planeZ, 8) +
+          (visArea ? " • visible Bloxd ≈ " + visArea.width.toFixed(1) + " × " + visArea.height.toFixed(1) + " u" : "");
       var sel = selectedElement();
       if (sel) {
         $("#selectionInfo").textContent =
@@ -693,11 +695,10 @@
     var r = vecNorm(vecCross([0, 1, 0], f));
     if (!vecDot(r, r)) r = r0;
     var u = vecCross(f, r);
-    var refDepth = vecDot(vecSub(look, cam), f0);
-    if (!(refDepth > 0)) refDepth = 8;
+    // Projection réelle : le FOV Bloxd est vertical, le cadre du joueur EST l'écran.
+    // À FOV 65 et distance ~8, la zone visible fait ~10 unités de haut (pas 6,2).
     var fov = Math.max(20, Math.min(120, num(settings.fov, 65)));
-    var fovFactor = Math.tan(32.5 * Math.PI / 180) / Math.tan(fov / 2 * Math.PI / 180);
-    var focal = scale * refDepth * fovFactor;
+    var focal = (VIEW_H * scale / 2) / Math.tan(fov / 2 * Math.PI / 180);
     var centerX = VIEW_W * scale / 2;
     var centerY = VIEW_H * scale / 2;
     var nodes = $("#elementsLayer").querySelectorAll(".el.is-player");
@@ -1370,7 +1371,7 @@
     html += projSlider("Champ de vision (FOV)", "fov", st.fov, 40, 100, 1);
     html += '<div class="field"><label>Transition caméra (ms)</label><input class="number-input" style="width:100%" type="number" step="50" min="0" data-proj-field="blendMs" data-kind="float" value="' + esc(st.blendMs) + '"></div>';
     html += '<label class="check-row"><input type="checkbox" data-proj-field="hideHud" ' + (st.hideHud ? "checked" : "") + '> Masquer le HUD pendant le menu</label>';
-    html += projSlider("Correction verticale des textes (unités, à 38 px)", "textLift", (st.textLift == null ? 0.13 : st.textLift), 0, 0.4, 0.01);
+    html += projSlider("Correction verticale des textes (unités, à 38 px)", "textLift", (st.textLift == null ? 0.05 : st.textLift), 0, 0.4, 0.01);
     html += '<p class="sub-note">Dans Bloxd, les textes (nametags) s’affichent un peu <strong>plus bas</strong> que leur position et ne sont donc pas centrés verticalement sur leur bouton. Ce réglage relève les textes dans le code généré pour compenser — l’aperçu de l’éditeur montre le résultat final centré. Augmente la valeur si tes textes restent trop bas en jeu ; l’ajustement fin par élément reste possible avec « Décalage vertical du texte ».</p>';
     html += '<p class="sub-note">Les éléments sont placés en coordonnées monde : <code>x = leur X</code>, <code>y = centre Y + leur Y</code>, autour de <code>Z ≈ plan</code>. L’aperçu est centré en (0, 0).</p>';
     html += '</div>';

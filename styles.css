@@ -747,7 +747,7 @@ body.player-mode #playerModeBtn {
 .elements-layer { transition: opacity 0.18s ease; }
 .elements-layer.is-transitioning { opacity: 0; pointer-events: none; }
 
-body.player-mode .canvas-frame { border-style: solid; }
+body.player-mode .canvas-frame { border-style: solid; overflow: hidden; }
 
 body.player-mode .el { pointer-events: none; }
 body.player-mode .el.is-selected { box-shadow: none; }
