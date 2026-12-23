@@ -155,7 +155,7 @@
         <li><strong>Glisser</strong> un élément pour le déplacer, coin bas-droit pour le redimensionner.</li>
         <li><strong>Flèches</strong> du clavier : déplacer au pas (Maj = grand pas). <strong>Suppr</strong> : supprimer. <strong>Ctrl+D</strong> : dupliquer.</li>
         <li>Un bouton peut <strong>changer d'écran</strong>, <strong>démarrer la partie</strong> ou exécuter ton <strong>code custom</strong> (variable <code>p</code> = joueur).</li>
-        <li><strong>Aperçu joueur</strong> (bouton en haut) : simule le clic sur tes boutons et la navigation entre écrans, sans quitter le navigateur.</li>
+        <li><strong>Aperçu joueur</strong> (bouton en haut) : caméra dynamique qui suit ta souris, clics simulés et navigation entre écrans — plus le mode <strong>Démo auto</strong> qui teste ton parcours tout seul.</li>
         <li>Double-clic sur un texte ou un bouton pour éditer son libellé.</li>
         <li>Le code généré utilise exactement les mêmes APIs que ton menu d'origine — colle-le dans un bloc <code>//s</code>.</li>
       </ul>
@@ -168,7 +168,8 @@
       <span class="player-badge">Aperçu joueur</span>
       <span id="playerState" class="player-state">Écran : —</span>
       <span class="player-bar-spacer"></span>
-      <span class="player-note">Clique les boutons comme en jeu (Échap pour quitter)</span>
+      <span class="player-note">Bouge la souris : la caméra suit ton curseur • Échap pour quitter</span>
+      <button id="playerAutoBtn" class="btn btn-ghost btn-small" aria-pressed="false" title="Démo automatique : l’aperçu clique les boutons tout seul pour tester ton parcours complet">▶ Démo auto</button>
       <button id="playerRestartBtn" class="btn btn-ghost btn-small" title="Recommencer la simulation depuis l’écran d’accueil">↺ Recommencer</button>
       <button id="playerExitBtn" class="btn btn-primary btn-small">Quitter l’aperçu</button>
     </div>
