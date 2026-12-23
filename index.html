@@ -153,10 +153,11 @@
       <h2>Aide rapide</h2>
       <ul class="help-list">
         <li><strong>Glisser</strong> un élément pour le déplacer, coin bas-droit pour le redimensionner.</li>
-        <li><strong>Flèches</strong> du clavier : déplacer au pas (Maj = grand pas). <strong>Suppr</strong> : supprimer. <strong>Ctrl+D</strong> : dupliquer.</li>
+        <li><strong>Flèches</strong> du clavier : déplacer au pas (Maj = grand pas). <strong>Suppr</strong> : supprimer. <strong>Ctrl+D</strong> : dupliquer. <strong>Ctrl+S</strong> : enregistrer le projet.</li>
+        <li><strong>Clic droit</strong> sur un élément ou sur le canevas : petit menu avec les actions et leurs raccourcis.</li>
         <li>Un bouton peut <strong>changer d'écran</strong>, <strong>démarrer la partie</strong> ou exécuter ton <strong>code custom</strong> (variable <code>p</code> = joueur).</li>
         <li><strong>Aperçu joueur</strong> (bouton en haut) : caméra dynamique qui suit ta souris, clics simulés et navigation entre écrans — plus le mode <strong>Démo auto</strong> qui teste ton parcours tout seul.</li>
-        <li>Double-clic sur un texte ou un bouton pour éditer son libellé.</li>
+        <li><strong>Double-clic</strong> sur un bouton ou un texte pour éditer son libellé directement sur l'élément (Entrée pour valider, Échap pour annuler) — sans passer par les propriétés. Poignées de redimensionnement aux coins haut-gauche et bas-droit.</li>
         <li>Le code généré utilise exactement les mêmes APIs que ton menu d'origine — colle-le dans un bloc <code>//s</code>.</li>
       </ul>
     </section>
@@ -251,6 +252,11 @@
     </div>
     <pre id="codeOut" class="code-out" tabindex="0" aria-label="Code Bloxd généré"></pre>
   </div>
+</div>
+
+<div id="contextMenu" class="context-menu" hidden role="menu" aria-label="Menu contextuel">
+  <div id="contextMenuTitle" class="context-menu-title"></div>
+  <div id="contextMenuItems"></div>
 </div>
 
 <div id="toast" class="toast" role="status"></div>
