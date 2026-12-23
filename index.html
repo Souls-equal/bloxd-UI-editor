@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloxd UI Editor — Crée tes menus Bloxd illimités</title>
+<meta name="description" content="Éditeur visuel pour créer des UIs custom en meshes sur Bloxd : écrans illimités, boutons, panneaux, textes — puis exporte le code prêt à coller.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='22' width='84' height='26' rx='6' fill='%23273e5e'/><rect x='16' y='27' width='68' height='16' rx='4' fill='%230c1b33'/><rect x='28' y='56' width='44' height='8' rx='4' fill='%234b97da'/></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <span class="logo-bar logo-bar-1"></span>
+      <span class="logo-bar logo-bar-2"></span>
+      <span class="logo-bar logo-bar-3"></span>
+    </div>
+    <div class="brand-text">
+      <strong>Bloxd UI Editor</strong>
+      <span>Menus custom illimités, sans coder la structure</span>
+    </div>
+  </div>
+
+  <input id="projectName" class="project-name" type="text" value="Mon Menu Bloxd" aria-label="Nom du projet" spellcheck="false">
+
+  <div class="top-actions">
+    <span id="saveState" class="save-state" title="Sauvegarde automatique dans ton navigateur">Enregistré</span>
+    <button id="undoBtn" class="icon-btn" title="Annuler (Ctrl+Z)" aria-label="Annuler">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg>
+    </button>
+    <button id="redoBtn" class="icon-btn" title="Rétablir (Ctrl+Y)" aria-label="Rétablir">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0 0 14h3"/></svg>
+    </button>
+    <label class="btn btn-ghost" for="importFile" title="Importer un projet .json sauvegardé">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+      Importer
+    </label>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+    <button id="exportJsonBtn" class="btn btn-ghost" title="Télécharger le projet au format JSON">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+      Projet JSON
+    </button>
+    <button id="openCodeBtn" class="btn btn-primary" title="Voir et copier le code Bloxd généré">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+      Voir le code
+    </button>
+  </div>
+</header>
+
+<div class="screensbar">
+  <div id="screenTabs" class="screen-tabs" role="tablist" aria-label="Écrans du menu"></div>
+  <button id="addScreenBtn" class="btn btn-ghost btn-small">
+    <span class="plus">+</span> Écran
+  </button>
+  <button id="playerModeBtn" class="btn btn-ghost btn-small player-mode-btn" title="Simuler le joueur : clique les boutons pour naviguer entre les écrans, tester les actions et voir les api.log() dans la console">
+    <span id="playerModeIcon" aria-hidden="true">▶</span>
+    <span id="playerModeLabel">Aperçu joueur</span>
+  </button>
+
+  <div class="screensbar-spacer"></div>
+
+  <label class="check-inline" title="Magnétisme sur la grille pendant les déplacements">
+    <input type="checkbox" id="snapToggle" checked> Grille magnétique
+  </label>
+  <label class="check-inline" title="Afficher les éléments des autres écrans en semi-transparence">
+    <input type="checkbox" id="ghostToggle"> Fantôme des autres écrans
+  </label>
+  <div class="zoom-control" title="Zoom de l'aperçu">
+    <button id="zoomOutBtn" class="icon-btn small" aria-label="Zoomer moins">−</button>
+    <input id="zoomRange" type="range" min="55" max="220" value="100" step="5" aria-label="Niveau de zoom">
+    <button id="zoomInBtn" class="icon-btn small" aria-label="Zoomer plus">+</button>
+    <button id="zoomFitBtn" class="btn btn-ghost btn-small">Ajuster</button>
+  </div>
+</div>
+
+<main class="workspace">
+
+  <!-- ===================== Barre de gauche ===================== -->
+  <aside class="sidebar sidebar-left">
+    <section class="panel-block">
+      <h2>Ajouter un élément</h2>
+      <div class="add-grid">
+        <button class="add-card" data-add="panel">
+          <span class="add-shape shape-panel"><span></span></span>
+          <span class="add-name">Panneau</span>
+          <span class="add-desc">Fond de fenêtre, carte…</span>
+        </button>
+        <button class="add-card" data-add="button">
+          <span class="add-shape shape-button"><span>JOUER</span></span>
+          <span class="add-name">Bouton</span>
+          <span class="add-desc">Cliquer = action</span>
+        </button>
+        <button class="add-card" data-add="text">
+          <span class="add-shape shape-text">Texte</span>
+          <span class="add-name">Texte</span>
+          <span class="add-desc">Titre, description…</span>
+        </button>
+        <button class="add-card" data-add="decor">
+          <span class="add-shape shape-decor"><span></span></span>
+          <span class="add-name">Barre décor</span>
+          <span class="add-desc">Accent coloré fin</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel-block grow">
+      <div class="block-head">
+        <h2>Éléments de l'écran</h2>
+        <span id="layersCount" class="badge-count">0</span>
+      </div>
+      <p class="block-hint">Le haut de la liste est au premier plan. Réordonne avec les flèches.</p>
+      <div id="layersList" class="layers-list"></div>
+    </section>
+
+    <section class="panel-block">
+      <h2>Templates</h2>
+      <div class="template-list">
+        <div class="template-card">
+          <div class="template-info">
+            <strong>Menu exemple</strong>
+            <span>PLAY / CREDITS recréés depuis ton code</span>
+          </div>
+          <button id="loadExampleBtn" class="btn btn-ghost btn-small">Recréer</button>
+        </div>
+        <div class="template-card">
+          <div class="template-info">
+            <strong>Boutique</strong>
+            <span>Articles + boutons Acheter (code custom)</span>
+          </div>
+          <button class="btn btn-ghost btn-small" data-template="shop">+ Écran</button>
+        </div>
+        <div class="template-card">
+          <div class="template-info">
+            <strong>Paramètres</strong>
+            <span>Musique, qualité, volume réglables</span>
+          </div>
+          <button class="btn btn-ghost btn-small" data-template="settings">+ Écran</button>
+        </div>
+        <div class="template-card">
+          <div class="template-info">
+            <strong>Pause</strong>
+            <span>Reprendre / retour au menu</span>
+          </div>
+          <button class="btn btn-ghost btn-small" data-template="pause">+ Écran</button>
+        </div>
+      </div>
+      <button id="newProjectBtn" class="btn btn-danger-ghost btn-block">Nouveau projet vide</button>
+    </section>
+
+    <section class="panel-block help-block">
+      <h2>Aide rapide</h2>
+      <ul class="help-list">
+        <li><strong>Glisser</strong> un élément pour le déplacer, coin bas-droit pour le redimensionner.</li>
+        <li><strong>Flèches</strong> du clavier : déplacer au pas (Maj = grand pas). <strong>Suppr</strong> : supprimer. <strong>Ctrl+D</strong> : dupliquer.</li>
+        <li>Un bouton peut <strong>changer d'écran</strong>, <strong>démarrer la partie</strong> ou exécuter ton <strong>code custom</strong> (variable <code>p</code> = joueur).</li>
+        <li><strong>Aperçu joueur</strong> (bouton en haut) : simule le clic sur tes boutons et la navigation entre écrans, sans quitter le navigateur.</li>
+        <li>Double-clic sur un texte ou un bouton pour éditer son libellé.</li>
+        <li>Le code généré utilise exactement les mêmes APIs que ton menu d'origine — colle-le dans un bloc <code>//s</code>.</li>
+      </ul>
+    </section>
+  </aside>
+
+  <!-- ===================== Aperçu central ===================== -->
+  <section class="stage">
+    <div id="playerBar" class="player-bar" hidden>
+      <span class="player-badge">Aperçu joueur</span>
+      <span id="playerState" class="player-state">Écran : —</span>
+      <span class="player-bar-spacer"></span>
+      <span class="player-note">Clique les boutons comme en jeu (Échap pour quitter)</span>
+      <button id="playerRestartBtn" class="btn btn-ghost btn-small" title="Recommencer la simulation depuis l’écran d’accueil">↺ Recommencer</button>
+      <button id="playerExitBtn" class="btn btn-primary btn-small">Quitter l’aperçu</button>
+    </div>
+    <div id="viewport" class="viewport">
+      <div id="canvasScroller" class="canvas-scroller">
+        <div id="canvasFrame" class="canvas-frame">
+        <div id="elementsLayer" class="elements-layer"></div>
+        <div id="playerGameView" class="player-game-view" hidden>
+          <div class="game-card">
+            <span class="game-badge">Mode jeu</span>
+            <h3>Partie démarrée</h3>
+            <p id="playerSpawnInfo" class="game-spawn"></p>
+            <p class="game-sub">Simulation navigateur : en jeu, le joueur serait téléporté ici avec le HUD et l’inventaire restaurés, et le menu masqué.</p>
+            <button id="playerBackBtn" class="btn btn-primary">↺ Revenir au menu</button>
+          </div>
+        </div>
+        <div id="frameLabel" class="frame-label"></div>
+          <div id="emptyHint" class="empty-hint" hidden>
+            <strong>Écran vide</strong>
+            <span>Ajoute un panneau ou un bouton depuis la colonne de gauche.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="playerLogPanel" class="player-log" hidden>
+      <div class="player-log-head">
+        <strong>Console joueur</strong>
+        <span>Actions testées, transitions d’écran et appels du code personnalisé (<code>api.log()</code>…)</span>
+        <button id="playerClearLogBtn" class="btn btn-ghost btn-small">Effacer</button>
+      </div>
+      <div id="playerLog" class="player-log-body" aria-live="polite"></div>
+    </div>
+    <footer class="stage-footer">
+      <span id="selectionInfo">Aucun élément sélectionné</span>
+      <span class="stage-footer-right">
+        <span id="zoomInfo">100 %</span>
+        <span class="dot-sep">•</span>
+        <span>Repère : centre de l'écran = (0, 0)</span>
+      </span>
+    </footer>
+  </section>
+
+  <!-- ===================== Panneau de droite ===================== -->
+  <aside class="sidebar sidebar-right">
+    <div class="right-tabs" role="tablist">
+      <button class="right-tab is-active" data-right-tab="element" role="tab">Élément</button>
+      <button class="right-tab" data-right-tab="screen" role="tab">Écran</button>
+      <button class="right-tab" data-right-tab="project" role="tab">Projet</button>
+    </div>
+    <div id="propPanel" class="prop-panel"></div>
+  </aside>
+</main>
+
+<!-- ===================== Modale code ===================== -->
+<div id="codeModal" class="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="codeModalTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="codeModalTitle">Code Bloxd généré</h3>
+        <p id="codeMeta" class="modal-meta"></p>
+      </div>
+      <div class="modal-actions">
+        <button id="copyCodeBtn" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copier le code
+        </button>
+        <button id="downloadCodeBtn" class="btn btn-ghost">Télécharger .js</button>
+        <button id="closeCodeBtn" class="icon-btn" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="codeWarnings" class="code-warnings" hidden></div>
+    <div class="code-steps">
+      <strong>Comment l'utiliser ?</strong>
+      <span>1. Copie le code bouton ci-dessus.</span>
+      <span>2. Ouvre ton monde Bloxd, ajoute un bloc Code et colle-le (préfixe <code>//s</code> si ton bloc l'attend).</span>
+      <span>3. Les boutons « code custom » contiennent ton snippet : cherche « Code personnalisé » dans le fichier.</span>
+    </div>
+    <pre id="codeOut" class="code-out" tabindex="0" aria-label="Code Bloxd généré"></pre>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="presets.js"></script>
+<script src="codegen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
