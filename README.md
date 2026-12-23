@@ -20,6 +20,17 @@ python3 -m http.server 5173 --bind 0.0.0.0
 
 ## Utiliser l'éditeur
 
+### Langue / Language
+
+Le site est en **anglais par défaut**. Le bouton **EN • FR** en haut à droite est un interrupteur :
+position EN = anglais, position FR = français (le choix est conservé dans le navigateur).
+La langue choisie s'applique à toute l'interface (panneaux, menus contextuels, aperçu joueur,
+modale de code), aux projets/templates créés depuis l'éditeur, et aux commentaires/avertissements
+du code généré. Les noms et libellés que tu as toi-même créés dans ton projet ne sont jamais traduits.
+Petite nuance : les commentaires internes des bibliothèques copiées dans le code généré
+(bibliothèque carriers, moteur boîtes texte) restent en français dans les deux langues.
+
+
 ### Éléments
 
 - **Panneau** — fond de fenêtre/carte (bordure + remplissage, comme dans l'exemple).

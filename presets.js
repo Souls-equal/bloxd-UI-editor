@@ -87,8 +87,116 @@
     };
   }
 
+  /* Traduction des contenus intégrés (projet par défaut, templates) :
+     correspondance exacte FR -> EN appliquée aux champs name/label/
+     customCode des projets construits ici, quand lang === "en".
+     Le contenu utilisateur existant n'est jamais traduit. */
+  var STRINGS_EN = {
+    "Mon Menu Bloxd": "My Bloxd Menu",
+    "Mon Menu": "My Menu",
+    "Nouveau projet": "New project",
+    "Principal": "Main",
+    "Crédits": "Credits",
+    "Titre": "Title",
+    "Accent titre": "Title accent",
+    "Bouton PLAY": "PLAY button",
+    "Bouton CREDITS": "CREDITS button",
+    "Panneau crédits": "Credits panel",
+    "Accent crédits": "Credits accent",
+    "Texte crédits 1": "Credits text 1",
+    "Texte crédits 2": "Credits text 2",
+    "Merci de jouer !": "Thanks for playing!",
+    "Menu créé avec Bloxd UI Editor": "Menu created with Bloxd UI Editor",
+    "Bouton BACK": "BACK button",
+    "Boutique": "Shop",
+    "Fond boutique": "Shop background",
+    "Titre boutique": "Shop title",
+    "Accent boutique": "Shop accent",
+    "Épée en diamant": "Diamond sword",
+    "Acheter 1": "Buy 1",
+    "Acheter 2": "Buy 2",
+    "Acheter 3": "Buy 3",
+    "ACHETER": "BUY",
+    "api.log(\"Achat : Épée en diamant\")": "api.log(\"Purchase: Diamond sword\")",
+    "Bouclier renforcé": "Reinforced shield",
+    "api.log(\"Achat : Bouclier renforcé\")": "api.log(\"Purchase: Reinforced shield\")",
+    "Potion de soin x3": "Healing potion x3",
+    "api.log(\"Achat : Potion de soin\")": "api.log(\"Purchase: Healing potion\")",
+    "Retour boutique": "Shop back",
+    "RETOUR": "BACK",
+    "Paramètres": "Settings",
+    "Fond paramètres": "Settings background",
+    "Titre paramètres": "Settings title",
+    "Accent paramètres": "Settings accent",
+    "Libellé musique": "Music label",
+    "Musique": "Music",
+    "Musique ON/OFF": "Music ON/OFF",
+    "ACTIVÉ": "ON",
+    "// Bascule ta variable musique ici\napi.log(\"Musique : basculée\")": "// Toggle your music variable here\napi.log(\"Music: toggled\")",
+    "Libellé qualité": "Quality label",
+    "Qualité": "Quality",
+    "Qualité bouton": "Quality button",
+    "HAUTE": "HIGH",
+    "api.log(\"Qualité : haute\")": "api.log(\"Quality: high\")",
+    "Libellé volume": "Volume label",
+    "Volume bouton": "Volume button",
+    "api.log(\"Volume réglé\")": "api.log(\"Volume set\")",
+    "Retour paramètres": "Settings back",
+    "Fond pause": "Pause background",
+    "Titre pause": "Pause title",
+    "Accent pause": "Pause accent",
+    "Reprendre": "Resume",
+    "REPRENDRE": "RESUME",
+    "Retour menu pause": "Pause back to menu",
+    "MENU PRINCIPAL": "MAIN MENU",
+    "Fond Knight": "Knight background",
+    "Pointe épée": "Sword tip",
+    "Bouclier 1G": "Shield 1L",
+    "Bouclier 1D": "Shield 1R",
+    "Bouclier 2G": "Shield 2L",
+    "Bouclier 2D": "Shield 2R",
+    "Bouclier 3G": "Shield 3L",
+    "Bouclier 3D": "Shield 3R",
+    "Lame": "Blade",
+    "Garde": "Guard",
+    "Poignée": "Grip",
+    "Pommeau": "Pommel",
+    "Titre Knight": "Knight title",
+    "Sous-titre Knight": "Knight subtitle",
+    "Lieu Château": "Location Castle",
+    "Lieu Lac gelé": "Location Frozen Lake",
+    "Lieu Tour": "Location Tower",
+    "Description lieu": "Location description",
+    "Réglage musique": "Music setting",
+    "Réglage sons": "Sound setting",
+    "Réglage difficulté": "Difficulty setting",
+    "// Bascule ta variable musique ici\napi.log(\"Musique basculée\")": "// Toggle your music variable here\napi.log(\"Music toggled\")",
+    "api.log(\"Sons de clic basculés\")": "api.log(\"Click sounds toggled\")",
+    "api.log(\"Difficulté suivante\")": "api.log(\"Next difficulty\")",
+    "Texte aide": "Help text",
+    "Texte crédits": "Credits text"
+  };
+
+  function translateBuiltIn(obj, lang) {
+    if (lang !== "en") return obj;
+    (function walk(v) {
+      if (Array.isArray(v)) { v.forEach(walk); return; }
+      if (v && typeof v === "object") {
+        Object.keys(v).forEach(function (k) {
+          if ((k === "name" || k === "label" || k === "customCode") &&
+              typeof v[k] === "string" && STRINGS_EN[v[k]]) {
+            v[k] = STRINGS_EN[v[k]];
+          } else {
+            walk(v[k]);
+          }
+        });
+      }
+    })(obj);
+    return obj;
+  }
+
   /* Le menu d'exemple fourni par l'utilisateur, recréé en coordonnées centrées (0,0). */
-  function createDefaultProject() {
+  function createDefaultProject(lang) {
     var main = makeScreen("Principal");
     var credits = makeScreen("Crédits");
     credits.id = main.id + "_credits_name"; // remplacé ci-dessous par un vrai slug stable ? non : on garde uid unique
@@ -109,7 +217,7 @@
       makeElement("button", { name: "Bouton BACK", x: 0, y: -1.2, w: 1.95, h: 0.68, label: "BACK", labelSize: 28, actionType: "goto", actionTarget: main.id, clickPad: 0.25 })
     ];
 
-    return {
+    var built = {
       app: "bloxd-ui-editor",
       version: 3,
       name: "Mon Menu Bloxd",
@@ -117,14 +225,15 @@
       startScreenId: main.id,
       screens: [main, credits]
     };
+    return translateBuiltIn(built, lang);
   }
 
-  function createEmptyProject() {
+  function createEmptyProject(lang) {
     var s = makeScreen("Principal");
     s.elements = [
       makeElement("text", { name: "Titre", x: 0, y: 1.2, label: "Mon Menu", labelSize: 52 })
     ];
-    return {
+    var built = {
       app: "bloxd-ui-editor",
       version: 3,
       name: "Nouveau projet",
@@ -132,6 +241,7 @@
       startScreenId: s.id,
       screens: [s]
     };
+    return translateBuiltIn(built, lang);
   }
 
   /* ---------- Templates d'écrans ajoutables au projet courant ---------- */
@@ -185,7 +295,7 @@
   /* Menu « Knight Fall » : blason en barres, colonne de boutons et fenêtres,
      dans l'esprit du script multilineTextBox fourni par l'utilisateur.
      Pensé pour le style de rendu « textboxes » (activé à l'ajout). */
-  function knightScreens() {
+  function knightScreens(lang) {
     var gold = "#e8b84a", navy = "#0e1b3f", silver = "#dbe4f3";
     function bar(name, x, y, w, h, fill) {
       return makeElement("decor", { name: name, x: x, y: y, w: w, h: h, fill: fill, borderEnabled: false });
@@ -230,11 +340,11 @@
     function windowScreen(scr, title, rows) {
       scr.elements = [
         makeElement("panel", {
-          name: "Fenêtre " + title, x: 0.9, y: 0.05, w: 5.6, h: 4.7, fill: "#132350",
+          name: (lang === "en" ? "Window " : "Fenêtre ") + title, x: 0.9, y: 0.05, w: 5.6, h: 4.7, fill: "#132350",
           borderEnabled: true, borderColor: gold, borderSize: 0.06,
           label: title.toUpperCase(), labelSize: 30, labelColor: "#ffffff", labelOffsetY: 1.95
         }),
-        makeElement("button", { name: "Fermer " + title, x: 3.28, y: 2.02, w: 0.85, h: 0.45, fill: "#c62f3c", borderEnabled: false, label: "X", labelSize: 24, actionType: "goto", actionTarget: main.id })
+        makeElement("button", { name: (lang === "en" ? "Close " : "Fermer ") + title, x: 3.28, y: 2.02, w: 0.85, h: 0.45, fill: "#c62f3c", borderEnabled: false, label: "X", labelSize: 24, actionType: "goto", actionTarget: main.id })
       ].concat(rows);
       return scr;
     }
@@ -264,12 +374,13 @@
     return [main, places, settings, howto, credits];
   }
 
-  function createTemplateScreens(kind, homeId) {
-    if (kind === "shop") return [shopScreen(homeId)];
-    if (kind === "settings") return [settingsScreen(homeId)];
-    if (kind === "pause") return [pauseScreen(homeId)];
-    if (kind === "knight") return knightScreens();
-    return [];
+  function createTemplateScreens(kind, homeId, lang) {
+    var screens = [];
+    if (kind === "shop") screens = [shopScreen(homeId)];
+    else if (kind === "settings") screens = [settingsScreen(homeId)];
+    else if (kind === "pause") screens = [pauseScreen(homeId)];
+    else if (kind === "knight") screens = knightScreens(lang);
+    return translateBuiltIn(screens, lang);
   }
 
   /* Remplit les champs manquants (anciens fichiers / import) sans écraser l'existant. */
