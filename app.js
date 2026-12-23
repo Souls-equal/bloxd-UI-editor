@@ -1061,18 +1061,12 @@
         $("#playerSpawnInfo").textContent =
           t("spawnHud", { pos: (settings.spawnPos || []).join(", ") });
       }
-      $("#frameLabel").textContent = playerStarted
-        ? t("gameViewLabel")
-        : t("playerScreenOf", { name: scr.name });
       var pState = $("#playerState");
       if (pState) {
         pState.textContent = playerStarted
           ? t("startedClicks", { n: playerClicks })
           : t("screenClicks", { name: scr.name, n: playerClicks });
       }
-      $("#selectionInfo").textContent = playerStarted
-        ? t("gameModeHint")
-        : t("playerModeHint");
     } else {
       gameView.hidden = true;
       if (ghostEnabled) {
@@ -1088,22 +1082,6 @@
         layer.appendChild(buildElementNode(el, i, false));
       });
       $("#emptyHint").hidden = !!(scr && scr.elements.length);
-      var visArea = codegen.visibleArea ? codegen.visibleArea(project) : null;
-      $("#frameLabel").textContent = t("frameLabel", {
-        name: scr.name, w: VIEW_W, h: VIEW_H,
-        y: num(settings.planeY, 9), z: num(settings.planeZ, 8),
-        vis: visArea ? t("visBloxd", { w: visArea.width.toFixed(1), h: visArea.height.toFixed(1) }) : ""
-      });
-      var sel = selectedElement();
-      if (sel && selectedIds.length > 1) {
-        $("#selectionInfo").textContent = t("multiSelected", { n: selectedIds.length });
-      } else if (sel) {
-        $("#selectionInfo").textContent =
-          sel.name + " — x " + round3(sel.x) + ", y " + round3(sel.y) +
-          " • " + round3(sel.w) + " × " + round3(sel.h) + t("unitsSuffix");
-      } else {
-        $("#selectionInfo").textContent = t("noSelection");
-      }
     }
     $("#zoomInfo").textContent = Math.round(zoom * 100) + " %";
   }
