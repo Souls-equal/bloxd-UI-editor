@@ -2600,6 +2600,22 @@
     }
     if (!screens.length) { toast(t("templateFailed")); return; }
     if (kind === "knight") project.settings.renderStyle = "textboxes";
+    // Projet neuf (un seul écran starter par défaut, jamais modifié) :
+    // le template remplace cet écran et devient l'écran d'accueil,
+    // sinon le jeu démarre sur le titre par défaut ("My Menu" seul).
+    if (project.screens.length === 1) {
+      var starterScreen = project.screens[0];
+      var starterEl = starterScreen.elements && starterScreen.elements.length === 1 ? starterScreen.elements[0] : null;
+      if (starterEl && starterEl.type === "text" && (starterEl.label === "Mon Menu" || starterEl.label === "My Menu")) {
+        screens.forEach(function (s) {
+          (s.elements || []).forEach(function (el) {
+            if (el.actionTarget === starterScreen.id) el.actionTarget = screens[0].id;
+          });
+        });
+        project.screens = project.screens.filter(function (s) { return s.id !== starterScreen.id; });
+        project.startScreenId = screens[0].id;
+      }
+    }
     screens.forEach(function (s) {
       s.name = uniqueScreenName(s.name);
       project.screens.push(s);
