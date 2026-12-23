@@ -59,6 +59,8 @@
   var playerAuto = false;
   var playerAutoTimer = null;
   var playerAutoIndex = 0;
+  var inlineEditing = null; // {id, input, original} pendant un double-clic d'édition
+  var contextTarget = null;  // cible du menu clic-droit courant
   var scale = 80;
   var dragging = null;
   var history = [];
@@ -276,6 +278,10 @@
           "left:" + (-cp) + "px;top:" + (-cp) + "px;width:calc(100% + " + (cp * 2) + "px);height:calc(100% + " + (cp * 2) + "px);";
         node.appendChild(zone);
       }
+      var handleNW = document.createElement("div");
+      handleNW.className = "resize-handle handle-nw";
+      handleNW.title = "Glisser pour redimensionner";
+      node.appendChild(handleNW);
       var handle = document.createElement("div");
       handle.className = "resize-handle";
       handle.title = "Glisser pour redimensionner";
@@ -378,6 +384,7 @@
     var isHandle = !!(e.target.closest && e.target.closest(".resize-handle"));
     dragging = {
       mode: isHandle ? "resize" : "move",
+      corner: (e.target.closest && e.target.closest(".handle-nw")) ? "nw" : "se",
       id: id,
       startX: e.clientX,
       startY: e.clientY,
@@ -396,10 +403,21 @@
     if (dragging.mode === "move") {
       el.x = applySnap(o.x + dx);
       el.y = applySnap(o.y - dy);
+    } else if (dragging.corner === "nw") {
+      // Coin haut-gauche : le coin opposé (bas-droite) reste fixe.
+      var newW2 = Math.max(0.02, o.w - dx);
+      var newH2 = Math.max(0.02, o.h - dy);
+      if (snapEnabled) { newW2 = Math.max(0.02, snapVal(newW2)); newH2 = Math.max(0.02, snapVal(newH2)); }
+      var rightX = o.x + o.w / 2;
+      var bottomY = o.y - o.h / 2;
+      el.w = round3(newW2);
+      el.h = round3(newH2);
+      el.x = applySnap(rightX - newW2 / 2);
+      el.y = applySnap(bottomY + newH2 / 2);
     } else {
-      var newW = Math.max(0.08, o.w + dx);
-      var newH = Math.max(0.08, o.h + dy);
-      if (snapEnabled) { newW = Math.max(0.08, snapVal(newW)); newH = Math.max(0.08, snapVal(newH)); }
+      var newW = Math.max(0.02, o.w + dx);
+      var newH = Math.max(0.02, o.h + dy);
+      if (snapEnabled) { newW = Math.max(0.02, snapVal(newW)); newH = Math.max(0.02, snapVal(newH)); }
       var leftX = o.x - o.w / 2;
       var topY = o.y + o.h / 2;
       el.w = round3(newW);
@@ -765,6 +783,209 @@
     }
   }
 
+
+  /* --- Édition inline du texte au double-clic (directement sur l'élément) --- */
+
+  function finishInlineEdit(save) {
+    if (!inlineEditing) return;
+    var ed = inlineEditing;
+    inlineEditing = null;
+    var el = findElement(ed.id);
+    if (save && el && el.label !== ed.input.value) {
+      el.label = ed.input.value;
+      commit();
+    }
+    renderPreview();
+    renderLayers();
+    renderProps();
+  }
+
+  function startInlineEdit(id) {
+    var el = findElement(id);
+    if (!el) return;
+    if (el.type === "decor") { selectElement(id, true); return; }
+    if (inlineEditing) finishInlineEdit(true);
+    selectElement(id);
+    el = findElement(id);
+    if (!el) return;
+    var node = $("#canvasFrame .el[data-id='" + id + "']");
+    if (!node) return;
+    var lab = node.querySelector(".el-label");
+    if (lab) lab.style.visibility = "hidden";
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "inline-text-edit";
+    inp.value = el.label || "";
+    inp.placeholder = "Texte…";
+    inp.spellcheck = false;
+    inp.style.color = el.labelColor || "#f4f8ff";
+    inp.style.fontSize = labelFontPx(el) + "px";
+    inp.style.fontWeight = el.labelBold === false ? "400" : "800";
+    inp.style.left = "50%";
+    if (el.type === "text") {
+      inp.style.top = "50%";
+      inp.style.width = Math.max(180, node.offsetWidth) + "px";
+    } else {
+      inp.style.top = "calc(50% - " + (num(el.labelOffsetY, 0) * scale) + "px)";
+      inp.style.width = Math.max(150, node.offsetWidth * 0.95) + "px";
+    }
+    inlineEditing = { id: id, input: inp, original: el.label || "" };
+    ["pointerdown", "mousedown", "click", "dblclick"].forEach(function (evName) {
+      inp.addEventListener(evName, function (ev) { ev.stopPropagation(); });
+    });
+    inp.addEventListener("input", function () {
+      if (lab) lab.textContent = inp.value;
+    });
+    inp.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); finishInlineEdit(true); }
+      else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); finishInlineEdit(false); }
+    });
+    inp.addEventListener("blur", function () {
+      if (inlineEditing && inlineEditing.input === inp) finishInlineEdit(true);
+    });
+    node.appendChild(inp);
+    inp.focus();
+    inp.select();
+  }
+
+  /* --- Menu contextuel (clic droit) avec les raccourcis --- */
+
+  function hideContextMenu() {
+    var m = $("#contextMenu");
+    if (m) m.hidden = true;
+    contextTarget = null;
+  }
+
+  function showContextMenu(x, y, title, items) {
+    var menu = $("#contextMenu");
+    if (!menu) return;
+    $("#contextMenuTitle").textContent = title;
+    var box = $("#contextMenuItems");
+    box.innerHTML = "";
+    items.forEach(function (it) {
+      if (it.sep) {
+        var sep = document.createElement("div");
+        sep.className = "context-sep";
+        box.appendChild(sep);
+        return;
+      }
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "context-item" + (it.danger ? " danger" : "");
+      b.setAttribute("role", "menuitem");
+      var lab = document.createElement("span");
+      lab.textContent = it.label;
+      b.appendChild(lab);
+      if (it.shortcut) {
+        var sc = document.createElement("span");
+        sc.className = "shortcut";
+        sc.textContent = it.shortcut;
+        b.appendChild(sc);
+      }
+      if (it.disabled) b.disabled = true;
+      b.addEventListener("click", function () {
+        hideContextMenu();
+        if (it.action) it.action();
+      });
+      box.appendChild(b);
+    });
+    menu.hidden = false;
+    var rect = menu.getBoundingClientRect();
+    var nx = Math.min(x, window.innerWidth - rect.width - 8);
+    var ny = Math.min(y, window.innerHeight - rect.height - 8);
+    menu.style.left = Math.max(8, nx) + "px";
+    menu.style.top = Math.max(8, ny) + "px";
+  }
+
+  function openElementContextMenu(el, x, y) {
+    contextTarget = { kind: "element", id: el.id };
+    var scr = currentScreen();
+    var idx = scr ? scr.elements.indexOf(el) : -1;
+    var items = [];
+    if (el.type !== "decor") {
+      items.push({ label: "Éditer le texte", shortcut: "Double-clic", action: function () { startInlineEdit(el.id); } });
+    }
+    items.push({ label: "Dupliquer", shortcut: "Ctrl+D", action: function () { duplicateElement(el.id); } });
+    items.push({ sep: true });
+    items.push({
+      label: "Premier plan", disabled: !(idx >= 0 && idx < scr.elements.length - 1),
+      action: function () { moveInOrder(el, 1); }
+    });
+    items.push({
+      label: "Arrière-plan", disabled: !(idx > 0),
+      action: function () { moveInOrder(el, -1); }
+    });
+    items.push({
+      label: el.editorHidden ? "Afficher dans l’aperçu" : "Masquer dans l’aperçu",
+      action: function () { el.editorHidden = !el.editorHidden; commit(); renderPreview(); renderLayers(); }
+    });
+    items.push({ sep: true });
+    items.push({ label: "Supprimer", shortcut: "Suppr", danger: true, action: function () { deleteElement(el.id); } });
+    showContextMenu(x, y, el.name || (TYPE_LABELS[el.type] || "Élément"), items);
+  }
+
+  function openEmptyContextMenu(wx, wy, x, y) {
+    contextTarget = { kind: "empty" };
+    var at = { x: wx, y: wy };
+    showContextMenu(x, y, "Ajouter ici", [
+      { label: "Panneau", action: function () { addElement("panel", at); } },
+      { label: "Bouton", action: function () { addElement("button", at); } },
+      { label: "Texte", action: function () { addElement("text", at); } },
+      { label: "Barre décorative", action: function () { addElement("decor", at); } },
+      { sep: true },
+      { label: "Enregistrer le projet", shortcut: "Ctrl+S", action: function () { commit(); saveNow(); toast("Projet enregistré ✓ (Ctrl+S)"); } },
+      { label: "Annuler", shortcut: "Ctrl+Z", disabled: historyIndex <= 0, action: function () { undo(); } },
+      { label: "Rétablir", shortcut: "Ctrl+Y", disabled: historyIndex >= history.length - 1, action: function () { redo(); } }
+    ]);
+  }
+
+  function openPlayerContextMenu(x, y) {
+    contextTarget = { kind: "player" };
+    showContextMenu(x, y, "Aperçu joueur", [
+      { label: "Recommencer", shortcut: "R", action: function () { resetPlayerSimulation(true); } },
+      {
+        label: playerAuto ? "Arrêter la démo auto" : "Démarrer la démo auto",
+        action: function () { setPlayerAuto(!playerAuto); }
+      },
+      { sep: true },
+      { label: "Quitter l’aperçu", shortcut: "Échap", action: function () { setPlayerMode(false); } }
+    ]);
+  }
+
+  function onCanvasContextMenu(e) {
+    if (e.target.closest && e.target.closest("#playerBackBtn")) { e.preventDefault(); return; }
+    e.preventDefault();
+    if (playerMode) { openPlayerContextMenu(e.clientX, e.clientY); return; }
+    var node = e.target.closest ? e.target.closest(".el") : null;
+    if (node && !node.classList.contains("is-ghost")) {
+      var el = findElement(node.dataset.id);
+      if (el) {
+        selectElement(el.id);
+        openElementContextMenu(el, e.clientX, e.clientY);
+        return;
+      }
+    }
+    var frame = $("#canvasFrame");
+    var rect = frame.getBoundingClientRect();
+    var wx = 0, wy = 0;
+    if (rect && rect.width && rect.height) {
+      wx = ((e.clientX - rect.left) / rect.width - 0.5) * VIEW_W;
+      wy = (0.5 - (e.clientY - rect.top) / rect.height) * VIEW_H;
+      if (snapEnabled) { wx = snapVal(wx); wy = snapVal(wy); }
+    }
+    openEmptyContextMenu(round3(wx), round3(wy), e.clientX, e.clientY);
+  }
+
+  function onLayersContextMenu(e) {
+    var item = e.target.closest ? e.target.closest(".layer-item") : null;
+    if (!item) return;
+    e.preventDefault();
+    var el = findElement(item.dataset.id);
+    if (!el) return;
+    selectElement(el.id);
+    openElementContextMenu(el, e.clientX, e.clientY);
+  }
+
   function syncPropValues() {
     var el = selectedElement();
     if (!el) return;
@@ -781,6 +1002,7 @@
   /* ---------------- Sélection ---------------- */
 
   function selectElement(id, focusLabel) {
+    if (inlineEditing && inlineEditing.id !== id) finishInlineEdit(true);
     selectedId = id;
     if (id) rightTab = "element";
     renderPreview();
@@ -795,6 +1017,7 @@
   }
 
   function selectScreen(id) {
+    if (inlineEditing) finishInlineEdit(true);
     if (!screenById(id)) return;
     currentScreenId = id;
     selectedId = null;
@@ -1220,7 +1443,8 @@
     return base + " " + i;
   }
 
-  function addElement(type) {
+  function addElement(type, atPos) {
+    if (inlineEditing) finishInlineEdit(true);
     var scr = currentScreen();
     if (!scr) return;
     var n = scr.elements.length;
@@ -1229,6 +1453,7 @@
     if (type === "text") { overrides.y = 1.0; overrides.label = "Nouveau texte"; overrides.name = "Texte"; }
     if (type === "panel") { overrides.x = 0; overrides.y = 0; }
     if (type === "decor") { overrides.y = 0.95; }
+    if (atPos) { overrides.x = round3(atPos.x); overrides.y = round3(atPos.y); }
     var el = presets.makeElement(type, overrides);
     scr.elements.push(el);
     commit();
@@ -1455,6 +1680,7 @@
       var tab = e.target.closest("[data-screen-id]");
       if (tab) selectScreen(tab.dataset.screenId);
     });
+    $("#viewport").addEventListener("scroll", hideContextMenu);
     $("#snapToggle").addEventListener("change", function (e) { snapEnabled = e.target.checked; renderPreview(); });
     $("#ghostToggle").addEventListener("change", function (e) { ghostEnabled = e.target.checked; renderPreview(); });
 
@@ -1478,10 +1704,15 @@
     $("#canvasFrame").addEventListener("dblclick", function (e) {
       if (playerMode) return;
       var node = e.target.closest ? e.target.closest(".el") : null;
-      if (node && !node.classList.contains("is-ghost")) selectElement(node.dataset.id, true);
+      if (node && !node.classList.contains("is-ghost")) startInlineEdit(node.dataset.id);
     });
     $("#canvasFrame").addEventListener("click", onCanvasClick);
     $("#canvasFrame").addEventListener("pointermove", onCanvasPointerMovePlayer);
+    $("#canvasFrame").addEventListener("contextmenu", onCanvasContextMenu);
+    document.addEventListener("pointerdown", function (e) {
+      if (!e.target.closest || !e.target.closest("#contextMenu")) hideContextMenu();
+    }, true);
+    window.addEventListener("blur", hideContextMenu);
 
     // Mode aperçu joueur
     $("#playerModeBtn").addEventListener("click", function () { setPlayerMode(!playerMode); });
@@ -1521,6 +1752,12 @@
       var item = e.target.closest ? e.target.closest(".layer-item") : null;
       if (item) selectElement(item.dataset.id);
     });
+
+    $("#layersList").addEventListener("dblclick", function (e) {
+      var item = e.target.closest ? e.target.closest(".layer-item") : null;
+      if (item) startInlineEdit(item.dataset.id);
+    });
+    $("#layersList").addEventListener("contextmenu", onLayersContextMenu);
 
     // Panneau de propriétés (délégation)
     var propPanel = $("#propPanel");
@@ -1573,7 +1810,23 @@
 
       if (isCodeOpen() && key === "Escape") { closeCode(); return; }
 
+      if (key === "Escape" && !$("#contextMenu").hidden) { e.preventDefault(); hideContextMenu(); return; }
+
+      if (mod && (key === "s" || key === "S")) {
+        e.preventDefault();
+        if (isCodeOpen()) {
+          download(fileBaseName() + ".js", currentCode, "text/javascript");
+          toast("Code téléchargé ✓ (Ctrl+S)");
+        } else {
+          commit();
+          saveNow();
+          toast("Projet enregistré ✓ (Ctrl+S)");
+        }
+        return;
+      }
+
       if (playerMode) {
+        if (mod && (key === "d" || key === "D")) { e.preventDefault(); toast("Quitte l’aperçu joueur pour dupliquer (Ctrl+D)"); return; }
         if (key === "Escape") { e.preventDefault(); setPlayerMode(false); }
         else if ((key === "r" || key === "R") && !mod) {
           var tag0 = document.activeElement && document.activeElement.tagName;
@@ -1589,16 +1842,21 @@
       }
       if (mod && (key === "y" || key === "Y")) { e.preventDefault(); redo(); return; }
 
+      if (mod && (key === "d" || key === "D")) {
+        e.preventDefault();
+        if (inlineEditing) finishInlineEdit(true);
+        var dupEl = selectedElement();
+        if (dupEl) duplicateElement(dupEl.id);
+        else toast("Sélectionne un élément pour le dupliquer (Ctrl+D)");
+        return;
+      }
+
       var active = document.activeElement;
       var typing = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" ||
         active.tagName === "SELECT" || active.isContentEditable);
       if (typing) return;
 
       var el = selectedElement();
-      if (mod && (key === "d" || key === "D")) {
-        if (el) { e.preventDefault(); duplicateElement(el.id); }
-        return;
-      }
       if (!el) {
         if (key === "Escape") selectElement(null);
         return;
@@ -1627,6 +1885,7 @@
 
     var resizeTimer = null;
     window.addEventListener("resize", function () {
+      hideContextMenu();
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(renderPreview, 120);
     });

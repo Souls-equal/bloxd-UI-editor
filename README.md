@@ -27,9 +27,15 @@ python3 -m http.server 5173 --bind 0.0.0.0
 - **Texte** — libellé nametag (titre, description…).
 - **Barre décor** — accent coloré fin (les traits sous les titres de l'exemple).
 
-Glisse les éléments dans l'aperçu, redimensionne-les par le coin bas-droit, ou règle les valeurs
-(précises au centième) dans le panneau de droite. Raccourcis clavier : flèches pour nudger,
-`Suppr` pour supprimer, `Ctrl+D` pour dupliquer, `Ctrl+Z` / `Ctrl+Y` pour annuler/rétablir.
+Glisse les éléments dans l'aperçu, redimensionne-les par les coins haut-gauche ou bas-droit, ou règle les valeurs
+(précises au centième) dans le panneau de droite. Raccourcis clavier classiques : flèches pour nudger,
+`Suppr` pour supprimer, `Ctrl+D` pour dupliquer, `Ctrl+S` pour enregistrer le projet (ou télécharger le
+code `.js` si la modale de code est ouverte), `Ctrl+Z` / `Ctrl+Y` pour annuler/rétablir.
+
+Un **clic droit** sur un élément (ou dans la liste des calques) ouvre un petit menu avec les actions
+contextuelles et leurs raccourcis affichés ; un clic droit sur le canevas vide propose d'ajouter un
+élément à cet endroit. Et un **double-clic sur un bouton ou un texte édite son libellé directement
+sur l'élément** (Entrée pour valider, Échap pour annuler), sans passer par le panneau de propriétés.
 
 La liste de gauche (« Éléments de l'écran ») gère l'ordre des plans (premier plan en haut),
 la duplication et le masquage temporaire dans l'aperçu.
