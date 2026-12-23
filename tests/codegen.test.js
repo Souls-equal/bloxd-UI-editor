@@ -358,4 +358,29 @@ function compiles(code, label) {
   assert(emptyEn.name === "New project" && emptyEn.screens[0].elements[0].label === "My Menu", "projet vide EN");
 }
 
+// 14. Boîtes texte : profondeur de référence unique (plan de l'UI).
+//     Une profondeur propre à chaque élément décale les boîtes en
+//     perspective en jeu (boutons qui dérivent par rapport aux panneaux).
+{
+  const knight = presets.createTemplateScreens("knight", null);
+  const proj = presets.createDefaultProject();
+  proj.screens = knight;
+  proj.settings.renderStyle = "textboxes";
+  const code = codegen.generateBloxdCode(proj);
+  const ds = [...code.matchAll(/makeTbBox\(\{[^}]*\bd: ([0-9.]+)/g)].map((m) => parseFloat(m[1]));
+  assert(ds.length >= 20, "boîtes texte Knight insuffisantes : " + ds.length);
+  const dMin = Math.min(...ds), dMax = Math.max(...ds);
+  assert(dMin > 7.5 && dMax <= 8.001, "profondeurs hors plan de référence : " + dMin + ".." + dMax);
+  assert(dMax - dMin < 0.15, "profondeurs trop dispersées : " + (dMax - dMin));
+  const playLine = code.split("\n").find((l) => l.includes("knight_play") && l.includes("makeTbBox") && l.includes("PLAY"));
+  assert(playLine, "boîte PLAY Knight introuvable");
+  const mx = /x: (-?[0-9.]+)/.exec(playLine);
+  const mw = /w: ([0-9.]+)/.exec(playLine);
+  // PLAY : centre x=-3.7, largeur remplissage 3.6-2*0.055 (unités) ; facteur 960/8 = 120.
+  assert(Math.abs(parseFloat(mx[1]) + 444) < 1, "PLAY x_px inattendu : " + mx[1]);
+  assert(Math.abs(parseFloat(mw[1]) - 418.8) < 1, "PLAY w_px inattendu : " + mw[1]);
+  const bz = /"z":\s*([0-9.]+)/.exec(code.split("bounds:")[1] || "");
+  assert(bz && parseFloat(bz[1]) > 7.5, "bounds z hors plan : " + (bz && bz[1]));
+}
+
 console.log("Tous les tests passent ✓");
