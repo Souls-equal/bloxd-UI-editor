@@ -82,7 +82,7 @@
       fov: 65,
       blendMs: 700,
       hideHud: true,
-      textLift: 0.13
+      textLift: 0.05
     };
   }
 
@@ -203,6 +203,14 @@
       for (var k in out.settings) {
         if (Object.prototype.hasOwnProperty.call(p.settings, k)) out.settings[k] = p.settings[k];
       }
+    }
+    // v2 : les meshes Box Bloxd ont leur origine en bas du mesh (cf. codegen) ;
+    // la compensation verticale des textes n'a plus besoin d'être aussi forte.
+    var inVersion = parseInt(p.version, 10) || 1;
+    out.version = Math.max(1, inVersion);
+    if (inVersion < 2) {
+      out.version = 2;
+      if (out.settings.textLift === 0.13) out.settings.textLift = 0.05;
     }
     ["camera", "lookAt", "playerPos", "spawnPos"].forEach(function (key) {
       var v = out.settings[key];

@@ -64,7 +64,35 @@
     }).join("\n");
   }
 
-  function validateProject(project) {
+  var VIEW_W = 11, VIEW_H = 6.2;
+
+    /* Zone réellement visible par la caméra Bloxd au plan de l'UI (FOV vertical),
+       pour un écran au ratio du cadre 11 x 6.2. */
+    function visibleArea(project) {
+      var settings = (project && project.settings) || {};
+      var cam = arr3(settings.camera, [0, 9, 0]);
+      var look = arr3(settings.lookAt, [0, 9, 8]);
+      var vx = look[0] - cam[0], vy = look[1] - cam[1], vz = look[2] - cam[2];
+      var len = Math.sqrt(vx * vx + vy * vy + vz * vz);
+      var fov = parseFloat(settings.fov);
+      if (!isFinite(fov)) fov = 65;
+      fov = Math.max(20, Math.min(120, fov));
+      if (!len) return { width: VIEW_W, height: VIEW_H, centerX: cam[0], centerY: cam[1], depth: 8, fov: fov };
+      var fx = vx / len, fy = vy / len, fz = vz / len;
+      var planeZ = parseFloat(settings.planeZ != null ? settings.planeZ : 8);
+      if (!isFinite(planeZ)) planeZ = 8;
+      var t = Math.abs(fz) > 1e-6 ? (planeZ - cam[2]) / fz : len;
+      if (!(t > 0)) t = Math.abs(planeZ - cam[2]) || len || 8;
+      var height = 2 * t * Math.tan(fov / 2 * Math.PI / 180);
+      var width = height * (VIEW_W / VIEW_H);
+      return {
+        width: width, height: height,
+        centerX: cam[0] + fx * t, centerY: cam[1] + fy * t,
+        depth: t, fov: fov
+      };
+    }
+
+    function validateProject(project) {
     var warnings = [];
     if (!project || !Array.isArray(project.screens) || !project.screens.length) {
       warnings.push("Le projet ne contient aucun écran.");
@@ -72,7 +100,8 @@
     }
     var screenIds = {};
     project.screens.forEach(function (s) { screenIds[s.id] = true; });
-    var VIEW_W = 11, VIEW_H = 6.2;
+    var vis = visibleArea(project);
+      var planeYVal = parseFloat((project.settings || {}).planeY != null ? (project.settings || {}).planeY : 9) || 0;
     project.screens.forEach(function (s) {
       if (!s.elements || !s.elements.length) {
         warnings.push("L'écran « " + s.name + " » est vide.");
@@ -80,7 +109,7 @@
       (s.elements || []).forEach(function (el) {
         if (el.type === "button") {
           if (el.actionType === "goto" && !screenIds[el.actionTarget]) {
-            warnings.push("Le bouton « " + (el.name || el.label || "?") + " » (<span>" + s.name + "</span>) pointe vers un écran supprimé.");
+            warnings.push("Le bouton « " + (el.name || el.label || "?") + " » (" + s.name + ") pointe vers un écran supprimé.");
           }
           if (el.actionType === "custom" && !String(el.customCode || "").trim()) {
             warnings.push("Le bouton « " + (el.name || "?") + " » a une action personnalisée vide.");
@@ -89,9 +118,10 @@
         if (el.type === "text" && !String(el.label || "").trim()) {
           warnings.push("Un texte de l'écran « " + s.name + " » est vide.");
         }
-        var outside = Math.abs(el.x) + el.w / 2 > VIEW_W / 2 + 0.01 || Math.abs(el.y) + el.h / 2 > VIEW_H / 2 + 0.01;
+        var outside = Math.abs(el.x - vis.centerX) + el.w / 2 > vis.width / 2 + 0.01 ||
+                          Math.abs((planeYVal + el.y) - vis.centerY) + el.h / 2 > vis.height / 2 + 0.01;
         if (outside) {
-          warnings.push("« " + (el.name || el.type) + " » dépasse le cadre visible de la caméra (écran " + s.name + ").");
+          warnings.push("« " + (el.name || el.type) + " » dépasse la zone visible de la caméra Bloxd (FOV " + vis.fov + " ≈ " + (Math.round(vis.width * 10) / 10) + " × " + (Math.round(vis.height * 10) / 10) + " unités au plan de l’UI, écran " + s.name + ").");
         }
       });
     });
@@ -119,7 +149,7 @@
     // on relève les textes d'autant (proportionnel à la taille de police, réf. 38px)
     // pour qu'ils apparaissent centrés verticalement, comme dans l'aperçu.
     var textLift = parseFloat(settings.textLift);
-    if (!isFinite(textLift)) textLift = 0.13;
+    if (!isFinite(textLift)) textLift = 0.05;
     textLift = Math.max(-0.2, Math.min(0.6, textLift));
     function liftFor(sizePx) {
       return textLift * ((parseFloat(sizePx) || 38) / 38);
@@ -217,6 +247,8 @@
     out.push("//  ou du code personnalise (cherche \"Code personnalise\").");
     out.push("//  Textes releves de " + fmt(textLift) + " unites a 38px (compensation");
     out.push("//  verticale des nametags Bloxd, voir menu.textLift).");
+      out.push("//  Meshes Box : dans Bloxd, la position correspond au bas du mesh,");
+      out.push("//  les Y des boites sont donc decales de -hauteur/2 (centrage editeur).");
     out.push("// ============================================================");
     out.push("");
     out.push("let menu = {");
@@ -351,7 +383,7 @@
           out.push("    width: " + fmt(el.w) + ", height: " + fmt(el.h) + ", depth: " + fmt(depth + 0.04) + ",");
           out.push("    diffuseColor: " + fmtArr(hexToRgb(el.borderColor)) + ",");
           out.push("    emissiveColor: " + fmtArr(emissiveOf(el.borderColor, (parseFloat(el.emissive) || 0) * 0.5)));
-          out.push("  }, [" + wp[0] + "," + wp[1] + "," + fmt(zBorder) + "])");
+          out.push("  }, [" + wp[0] + "," + fmt(planeY + el.y - el.h / 2) + "," + fmt(zBorder) + "])");
           out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key + "_border") + "])");
           if (el.type === "button") out.push("  makeButtonMesh(menu.refs[" + jsStr(key + "_border") + "], " + jsStr(key) + ")");
         }
@@ -360,7 +392,7 @@
         out.push("    width: " + fmt(fillW) + ", height: " + fmt(fillH) + ", depth: " + fmt(depth) + ",");
         out.push("    diffuseColor: " + fmtArr(hexToRgb(el.fill)) + ",");
         out.push("    emissiveColor: " + fmtArr(emissiveOf(el.fill, el.emissive)));
-        out.push("  }, [" + wp[0] + "," + wp[1] + "," + fmt(zFill) + "])");
+        out.push("  }, [" + wp[0] + "," + fmt(planeY + el.y - fillH / 2) + "," + fmt(zFill) + "])");
         out.push("  addToScreen(" + jsStr(sKey) + ", menu.refs[" + jsStr(key) + "])");
         if (el.type === "button") out.push("  makeButtonMesh(menu.refs[" + jsStr(key) + "], " + jsStr(key) + ")");
 
@@ -538,7 +570,8 @@
     generateBloxdCode: generateBloxdCode,
     validateProject: validateProject,
     hexToRgb: hexToRgb,
-    emissiveOf: emissiveOf
+    emissiveOf: emissiveOf,
+    visibleArea: visibleArea
   };
 
   global.BloxdCodegen = apiExport;

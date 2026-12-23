@@ -78,7 +78,7 @@ Caméra (position et point visé), position du joueur pendant le menu, position 
 FOV, transitions, HUD masqué ou non, plan de l'UI (centre Y, profondeur Z) et
 **correction verticale des textes** : les nametags Bloxd s'affichent un peu plus bas que
 leur position, le code généré relève donc les textes (proportionnellement à la police,
-0,13 unité à 38 px par défaut) pour un rendu centré verticalement comme dans l'aperçu.
+0,05 unité à 38 px par défaut) pour un rendu centré verticalement comme dans l'aperçu.
 Les valeurs par défaut reproduisent celles de l'exemple (`camera [0,9,0]`, `lookAt [0,9,8]`, etc.).
 
 ### Templates
@@ -128,6 +128,8 @@ et que la validation détecte les cibles supprimées.
 ## Notes techniques
 
 - Tous les meshes sont des `Box` créés via `api.attemptCreateMeshEntity("Box", …)`, à l'identique de l'exemple.
+- **Origine des meshes Box** : dans Bloxd, la position d'un mesh correspond au **bas** de la boîte (vérifié en jeu : un panneau placé à y = 9 a son bord inférieur à y = 9 et monte sur toute sa hauteur). Le générateur décale donc chaque boîte de `−hauteur/2` pour la centrer comme dans l'éditeur — bordure et remplissage séparément.
+- **Échelle réelle** : avec FOV 65 (vertical), la caméra fixe à ~8 unités du plan voit environ **10,2 unités de haut × 18 de large** (16:9), pas le cadre 11 × 6,2 de l'éditeur. L'aperçu joueur projette avec ce vrai FOV, et la validation signale les éléments qui sortent de la zone réellement visible.
 - Les textes sont des meshes quasi ponctuels portant un `nameTagInfo` transparent, comme dans l'exemple.
 - La superposition est gérée par la profondeur Z : les éléments récents (premier plan) sont placés plus près de la caméra.
 - Aucune dépendance externe : HTML/CSS/JS vanilla.
