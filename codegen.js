@@ -248,11 +248,12 @@ let tbMiddle = (b) => {
   return tbAdd(tbAdd(tbAdd(menu.tbEye, menu.tbF, b.d), menu.tbR, b.x * k * tbPx), menu.tbU, b.y * k * tbPx)
 }
 let tbPlace = (b) => {
+  // Bloxd dessine la boite vers la droite (+x monde) a partir de l'ancre :
+  // l'ancre est donc placee a gauche du centre vise, sur le meme plan.
+  // (Une rotation autour de l'oeil decalerait les grandes boites lateralement.)
   let k = b.d / tbRef, c = tbMiddle(b)
   let leg = tbRightOffset + (b.w * k * tbPx) / 2
-  let dx = c[0] - menu.tbEye[0], dz = c[2] - menu.tbEye[2], far = Math.max(Math.hypot(dx, dz), leg)
-  let yaw = Math.atan2(dx, dz) - Math.asin(leg / far), reach = Math.sqrt(far * far - leg * leg)
-  return [menu.tbEye[0] + Math.sin(yaw) * reach, c[1] - tbUpOffset + (b.h * k * tbPx) / 2, menu.tbEye[2] + Math.cos(yaw) * reach].map((v) => Math.round(v * 1000) / 1000)
+  return [c[0] - leg, c[1] - tbUpOffset + (b.h * k * tbPx) / 2, c[2]].map((v) => Math.round(v * 1000) / 1000)
 }
 let tbSizeOf = (v) => Math.round(v * 100) / 100 + "px"
 let tbSpaces = (n, s) => ({ str: " ".repeat(n), style: { fontSize: tbSizeOf(s) } })
