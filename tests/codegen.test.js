@@ -264,4 +264,65 @@ function compiles(code, label) {
   assert(options.some((c) => c[1] === "gameCamera" && c[2] && c[2].mode === "default"), "clic sur carrier non résolu par les coordonnées");
 }
 
+
+// 12. Style « boîtes texte » (multilineTextBox, façon Knight Fall) : aucune
+//     boîte Box n'est créée, chaque élément devient une ancre Person invisible
+//     portant un multilineTextBox ; le clic est résolu par la visée au tick.
+{
+  const proj = presets.createDefaultProject();
+  proj.settings.renderStyle = "textboxes";
+  const code = codegen.generateBloxdCode(proj);
+  assert(compiles(code), "code textboxes invalide");
+  assert(code.includes("multilineTextBox"), "multilineTextBox absent du code généré");
+  assert(code.includes("makeTbBox"), "makeTbBox absent du code généré");
+  assert(code.includes("tbuiIds"), "persistance des ids d'ancres absente");
+  const created = [];
+  const settings = [];
+  const options = [];
+  let nextId = 900;
+  const v = [0, 0.7, 8.19];
+  const vl = Math.hypot(v[0], v[1], v[2]);
+  const dirPlay = v.map((x) => x / vl);
+  const api = {
+    attemptCreateMeshEntity: (type) => { created.push(type); return ++nextId; },
+    setPosition: () => {},
+    getEntitiesInRect: () => [],
+    deleteMeshEntity: () => {},
+    setTargetedPlayerSettingForEveryone: () => {},
+    getLobbyDbValue: () => null,
+    setLobbyDbValue: () => {},
+    deleteLobbyDbValue: () => {},
+    getPlayerIds: () => [1],
+    setOtherEntitySetting: (p, id, k, val) => settings.push([p, id, k, val]),
+    setClientOption: (p, k, val) => options.push([p, k, val]),
+    setVelocity: () => {},
+    getPlayerFacingInfo: () => ({ camPos: [0, 9, 0], dir: dirPlay })
+  };
+  const sandbox = { api: api, console: console };
+  vm.createContext(sandbox);
+  vm.runInContext(code, sandbox);
+  assert(created.every((type) => type === "Person"), "aucun mesh Box en mode textboxes, obtenu " + created.join(","));
+  assert(created.length === 13, "13 ancres attendues pour le projet exemple, obtenu " + created.length);
+  const ml = settings.filter((s) => s[2] === "multilineTextBox");
+  assert(ml.length >= 13, "multilineTextBox non appliqué aux boîtes au démarrage");
+  const playBox = ml.find((s) => s[3] && s[3].backgroundColor === "#0c1b33" && Array.isArray(s[3].content) && s[3].content.some((c) => String(c.str || "").includes("PLAY")));
+  assert(playBox, "boîte texte PLAY introuvable dans les multilineTextBox");
+  options.length = 0;
+  sandbox.onPlayerClick(1, false, 0, 0, 0, null, null);
+  sandbox.tick();
+  sandbox.tick();
+  sandbox.tick();
+  assert(options.some((c) => c[1] === "gameCamera" && c[2] && c[2].mode === "default"), "clic visé sur PLAY non résolu au tick");
+
+  // Le template Knight Fall génère un code valide dans les deux styles.
+  const knight = presets.createTemplateScreens("knight", null);
+  assert(knight.length === 5, "template Knight : 5 écrans attendus, obtenu " + knight.length);
+  const kproj = presets.createDefaultProject();
+  kproj.screens = kproj.screens.concat(knight);
+  kproj.settings.renderStyle = "textboxes";
+  assert(compiles(codegen.generateBloxdCode(kproj)), "projet Knight en textboxes invalide");
+  kproj.settings.renderStyle = "boxes";
+  assert(compiles(codegen.generateBloxdCode(kproj)), "projet Knight en boxes invalide");
+}
+
 console.log("Tous les tests passent ✓");

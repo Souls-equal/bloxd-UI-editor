@@ -82,7 +82,8 @@
       fov: 65,
       blendMs: 700,
       hideHud: true,
-      textLift: -0.55
+      textLift: -0.55,
+      renderStyle: "boxes"
     };
   }
 
@@ -181,10 +182,93 @@
     return s;
   }
 
+  /* Menu « Knight Fall » : blason en barres, colonne de boutons et fenêtres,
+     dans l'esprit du script multilineTextBox fourni par l'utilisateur.
+     Pensé pour le style de rendu « textboxes » (activé à l'ajout). */
+  function knightScreens() {
+    var gold = "#e8b84a", navy = "#0e1b3f", silver = "#dbe4f3";
+    function bar(name, x, y, w, h, fill) {
+      return makeElement("decor", { name: name, x: x, y: y, w: w, h: h, fill: fill, borderEnabled: false });
+    }
+    var CX = -3.7;
+    var main = makeScreen("Knight Fall");
+    var places = makeScreen("Locations");
+    var settings = makeScreen("Settings");
+    var howto = makeScreen("How to play");
+    var credits = makeScreen("Credits");
+    function menuButton(name, y, label, fill, target) {
+      return makeElement("button", {
+        name: name, x: CX, y: y, w: 3.6, h: 0.4, fill: fill,
+        borderEnabled: true, borderColor: "#41599e", borderSize: 0.04,
+        label: label, labelSize: 20, actionType: "goto", actionTarget: target
+      });
+    }
+    main.elements = [
+      makeElement("panel", { name: "Fond Knight", x: -2.3, y: 0, w: 7.0, h: 6.2, fill: navy, borderEnabled: true, borderColor: gold, borderSize: 0.07, emissive: 0.25 }),
+      bar("Pointe épée", CX, 2.78, 0.62, 0.3, "#9fadc9"),
+      bar("Rim 1", CX, 2.48, 3.0, 0.26, gold),
+      bar("Bouclier 1G", CX - 0.78, 2.48, 1.42, 0.22, "#8f1c2e"),
+      bar("Bouclier 1D", CX + 0.78, 2.48, 1.42, 0.22, "#c22f42"),
+      bar("Rim 2", CX, 2.2, 2.4, 0.22, gold),
+      bar("Bouclier 2G", CX - 0.62, 2.2, 1.14, 0.19, "#8f1c2e"),
+      bar("Bouclier 2D", CX + 0.62, 2.2, 1.14, 0.19, "#c22f42"),
+      bar("Rim 3", CX, 1.94, 1.65, 0.22, gold),
+      bar("Bouclier 3G", CX - 0.42, 1.94, 0.78, 0.19, "#8f1c2e"),
+      bar("Bouclier 3D", CX + 0.42, 1.94, 0.78, 0.19, "#c22f42"),
+      bar("Lame", CX, 1.42, 0.75, 0.72, silver),
+      bar("Garde", CX, 1.0, 2.4, 0.24, gold),
+      bar("Poignée", CX, 0.72, 0.75, 0.24, "#6e4326"),
+      bar("Pommeau", CX, 0.48, 0.75, 0.18, gold),
+      makeElement("text", { name: "Titre Knight", x: CX, y: 0.08, w: 5.2, h: 0.62, label: "KNIGHT FALL", labelSize: 44, labelColor: "#ffffff" }),
+      makeElement("text", { name: "Sous-titre Knight", x: CX, y: -0.38, w: 4.2, h: 0.4, label: "a world of ice", labelSize: 22, labelColor: "#8fb3ff" }),
+      makeElement("button", { name: "Knight PLAY", x: CX, y: -0.92, w: 3.6, h: 0.55, fill: "#d22a39", borderEnabled: true, borderColor: gold, borderSize: 0.055, label: "PLAY", labelSize: 34, actionType: "start", clickPad: 0.2 }),
+      menuButton("Knight LOCATIONS", -1.62, "LOCATIONS", "#1d3068", places.id),
+      menuButton("Knight SETTINGS", -2.1, "SETTINGS", "#1d3068", settings.id),
+      menuButton("Knight HOW TO PLAY", -2.58, "HOW TO PLAY", "#1d3068", howto.id),
+      menuButton("Knight CREDITS", -3.02, "CREDITS", "#1d3068", credits.id)
+    ];
+    function windowScreen(scr, title, rows) {
+      scr.elements = [
+        makeElement("panel", {
+          name: "Fenêtre " + title, x: 0.9, y: 0.05, w: 5.6, h: 4.7, fill: "#132350",
+          borderEnabled: true, borderColor: gold, borderSize: 0.06,
+          label: title.toUpperCase(), labelSize: 30, labelColor: "#ffffff", labelOffsetY: 1.95
+        }),
+        makeElement("button", { name: "Fermer " + title, x: 3.28, y: 2.02, w: 0.85, h: 0.45, fill: "#c62f3c", borderEnabled: false, label: "X", labelSize: 24, actionType: "goto", actionTarget: main.id })
+      ].concat(rows);
+      return scr;
+    }
+    function rowButton(name, y, label, fill, code) {
+      return makeElement("button", {
+        name: name, x: 0.9, y: y, w: 4.9, h: 0.45, fill: fill, borderEnabled: false,
+        label: label, labelSize: 22, actionType: "custom", customCode: code
+      });
+    }
+    windowScreen(places, "Locations", [
+      rowButton("Lieu Château", 1.35, "Castle Gate", "#2f7a57", "api.log(\"Castle Gate : Where the night begins.\")"),
+      rowButton("Lieu Lac gelé", 0.8, "Frozen Lake", "#1d3068", "api.log(\"Frozen Lake : Thin ice. Walk slowly.\")"),
+      rowButton("Lieu Tour", 0.25, "Watch Tower", "#1d3068", "api.log(\"Watch Tower : See them coming first.\")"),
+      makeElement("text", { name: "Description lieu", x: 0.9, y: -0.6, w: 4.9, h: 0.5, label: "Where the night begins.", labelSize: 20, labelColor: "#a9c6ff" })
+    ]);
+    windowScreen(settings, "Settings", [
+      rowButton("Réglage musique", 1.35, "Music: On", "#2f7a57", "// Bascule ta variable musique ici\napi.log(\"Musique basculée\")"),
+      rowButton("Réglage sons", 0.8, "Click sounds: On", "#2f7a57", "api.log(\"Sons de clic basculés\")"),
+      rowButton("Réglage difficulté", 0.25, "Difficulty: Normal", "#1d3068", "api.log(\"Difficulté suivante\")")
+    ]);
+    windowScreen(howto, "How to play", [
+      makeElement("text", { name: "Texte aide", x: 0.9, y: 0.55, w: 5.0, h: 3.2, label: "Press PLAY to begin.\nA click skips the intro.\nStay near your friends.\nHold the line till dawn.\nX closes a window.", labelSize: 24, labelColor: "#dbe4f3" })
+    ]);
+    windowScreen(credits, "Credits", [
+      makeElement("text", { name: "Texte crédits", x: 0.9, y: 0.6, w: 5.0, h: 2.6, label: "KNIGHT FALL\nMade by I_am_Fridgee\nMusic: Frozen Skies\nby Adigold", labelSize: 26, labelColor: "#dbe4f3" })
+    ]);
+    return [main, places, settings, howto, credits];
+  }
+
   function createTemplateScreens(kind, homeId) {
     if (kind === "shop") return [shopScreen(homeId)];
     if (kind === "settings") return [settingsScreen(homeId)];
     if (kind === "pause") return [pauseScreen(homeId)];
+    if (kind === "knight") return knightScreens();
     return [];
   }
 
@@ -219,6 +303,7 @@
       out.version = 3;
       if (out.settings.textLift === 0.05 || out.settings.textLift === 0.13) out.settings.textLift = -0.55;
     }
+    if (out.settings.renderStyle !== "textboxes") out.settings.renderStyle = "boxes";
     ["camera", "lookAt", "playerPos", "spawnPos"].forEach(function (key) {
       var v = out.settings[key];
       if (!Array.isArray(v) || v.length !== 3) out.settings[key] = defaultSettings()[key];

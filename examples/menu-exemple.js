@@ -45,7 +45,13 @@ let menu = {
   allMeshes: [],
   active: {},
   screen: {},
-  lastClick: {}
+  lastClick: {},
+  tbBoxes: [],
+  tbIds: [],
+  tbIdsChanged: false,
+  tbTick: 0,
+  tbPending: {},
+  hover: {}
 };
 
 // ----- Bibliotheque carriers : 6 meshes portes par carrier Person -----
@@ -617,6 +623,8 @@ onPlayerLeave = (p) => {
   delete menu.active[p]
   delete menu.screen[p]
   delete menu.lastClick[p]
+  delete menu.tbPending[p]
+  delete menu.hover[p]
 };
 
 cleanMenu()
