@@ -6,10 +6,11 @@
 <title>Bloxd UI Editor — Create your unlimited Bloxd menus</title>
 <meta name="description" content="Visual editor to build custom mesh UIs for Bloxd: unlimited screens, buttons, panels, texts — then export ready-to-paste code.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='22' width='84' height='26' rx='6' fill='%23273e5e'/><rect x='16' y='27' width='68' height='16' rx='4' fill='%230c1b33'/><rect x='28' y='56' width='44' height='8' rx='4' fill='%234b97da'/></svg>">
-<link rel="stylesheet" href="styles.css?v=20261223-2">
+<link rel="stylesheet" href="styles.css?v=20261223-3">
 </head>
 <body>
 
+<!-- ===================== Barre supérieure ===================== -->
 <header class="topbar">
   <div class="brand">
     <div class="logo" aria-hidden="true">
@@ -19,7 +20,6 @@
     </div>
     <div class="brand-text">
       <strong>Bloxd UI Editor</strong>
-      <span data-i18n="Menus custom illimités, sans coder la structure">Menus custom illimités, sans coder la structure</span>
     </div>
   </div>
 
@@ -40,8 +40,12 @@
     </label>
     <input id="importFile" type="file" accept=".json,application/json" hidden>
     <button id="exportJsonBtn" class="btn btn-ghost" data-i18n-title="Télécharger le projet au format JSON" title="Télécharger le projet au format JSON">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
       <span data-i18n="Projet JSON">Projet JSON</span>
+    </button>
+    <button id="playerModeBtn" class="btn btn-ghost player-mode-btn" data-i18n-title="Simuler le joueur : clique les boutons pour naviguer entre les écrans, tester les actions et voir les api.log() dans la console" title="Simuler le joueur : clique les boutons pour naviguer entre les écrans, tester les actions et voir les api.log() dans la console">
+      <span id="playerModeIcon" aria-hidden="true">▶</span>
+      <span id="playerModeLabel">Aperçu joueur</span>
     </button>
     <button id="openCodeBtn" class="btn btn-primary" data-i18n-title="Voir et copier le code Bloxd généré" title="Voir et copier le code Bloxd généré">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
@@ -50,54 +54,79 @@
   </div>
 </header>
 
-<div class="screensbar">
-  <div id="screenTabs" class="screen-tabs" role="tablist" data-i18n-aria="Écrans du menu" aria-label="Écrans du menu"></div>
-  <button id="addScreenBtn" class="btn btn-ghost btn-small">
-    <span class="plus">+</span> <span data-i18n="Écran">Écran</span>
-  </button>
-  <button id="playerModeBtn" class="btn btn-ghost btn-small player-mode-btn" data-i18n-title="Simuler le joueur : clique les boutons pour naviguer entre les écrans, tester les actions et voir les api.log() dans la console" title="Simuler le joueur : clique les boutons pour naviguer entre les écrans, tester les actions et voir les api.log() dans la console">
-    <span id="playerModeIcon" aria-hidden="true">▶</span>
-    <span id="playerModeLabel">Aperçu joueur</span>
-  </button>
+<!-- ===================== Espace de travail ===================== -->
+<div class="app-main" id="appMain">
 
-  <div class="screensbar-spacer"></div>
+  <!-- Rail de navigation des vues -->
+  <nav class="rail" aria-label="Views">
+    <button class="rail-btn is-active" data-view="editor" data-i18n-title="navEditor" title="Editor" aria-label="Editor">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </button>
+    <button class="rail-btn" data-view="preview" data-i18n-title="navPreview" title="Preview" aria-label="Preview">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9.2 5 2.8-5 2.8z" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="rail-btn" data-view="templates" data-i18n-title="Templates" title="Templates" aria-label="Templates">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    </button>
+    <button class="rail-btn" data-view="code" data-i18n-title="navCode" title="Code" aria-label="Code">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+    </button>
+    <button class="rail-btn" data-view="console" data-i18n-title="Console joueur" title="Console" aria-label="Console">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-5-6-5"/><path d="M12 19h8"/></svg>
+    </button>
+    <div class="rail-sep"></div>
+    <button class="rail-btn" data-view="project" data-i18n-title="navProject" title="Project settings" aria-label="Project settings">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    </button>
+    <button class="rail-btn" data-view="help" data-i18n-title="navHelp" title="Help" aria-label="Help">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.6 2.6 0 1 1 3.6 2.4c-.9.3-1.2.9-1.2 1.9"/><path d="M12 17h.01"/></svg>
+    </button>
+    <button class="rail-btn" data-view="about" data-i18n-title="navAbout" title="About" aria-label="About">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6"/><path d="M17.6 15.3c2 .5 3.4 2 3.9 4.7"/></svg>
+    </button>
+  </nav>
 
-  <label class="check-inline" data-i18n-title="Magnétisme sur la grille pendant les déplacements" title="Magnétisme sur la grille pendant les déplacements">
-    <input type="checkbox" id="snapToggle" checked> <span data-i18n="Grille magnétique">Grille magnétique</span>
-  </label>
-  <label class="check-inline" data-i18n-title="Afficher les éléments des autres écrans en semi-transparence" title="Afficher les éléments des autres écrans en semi-transparence">
-    <input type="checkbox" id="ghostToggle"> <span data-i18n="Fantôme des autres écrans">Fantôme des autres écrans</span>
-  </label>
-  <div class="zoom-control" data-i18n-title="Zoom de l'aperçu" title="Zoom de l'aperçu">
-    <button id="zoomOutBtn" class="icon-btn small" data-i18n-aria="Zoomer moins" aria-label="Zoomer moins">−</button>
-    <input id="zoomRange" type="range" min="55" max="220" value="100" step="5" data-i18n-aria="Niveau de zoom" aria-label="Niveau de zoom">
-    <button id="zoomInBtn" class="icon-btn small" data-i18n-aria="Zoomer plus" aria-label="Zoomer plus">+</button>
-    <button id="zoomFitBtn" class="btn btn-ghost btn-small" data-i18n="Ajuster">Ajuster</button>
-  </div>
-</div>
+  <!-- ===================== Panneau de gauche : écrans + éléments ===================== -->
+  <aside class="panel panel-left" id="leftPanel">
 
-<main class="workspace">
+    <section class="panel-block">
+      <div class="block-head">
+        <h2 data-i18n="screensHeading">Écrans</h2>
+        <button id="addScreenBtn" class="btn btn-ghost btn-small">
+          <span class="plus">+</span> <span data-i18n="Écran">Écran</span>
+        </button>
+      </div>
+      <div id="screenTabs" class="screen-tabs screen-list" role="tablist" data-i18n-aria="Écrans du menu" aria-label="Écrans du menu"></div>
+    </section>
 
-  <!-- ===================== Barre de gauche ===================== -->
-  <aside class="sidebar sidebar-left">
     <section class="panel-block">
       <h2 data-i18n="Ajouter un élément">Ajouter un élément</h2>
+      <div class="add-cat" data-i18n="catLayout">Mise en page</div>
       <div class="add-grid">
         <button class="add-card" data-add="panel">
           <span class="add-shape shape-panel"><span></span></span>
           <span class="add-name" data-i18n="Panneau">Panneau</span>
           <span class="add-desc" data-i18n="Fond de fenêtre, carte…">Fond de fenêtre, carte…</span>
         </button>
+      </div>
+      <div class="add-cat" data-i18n="catInteractive">Interactif</div>
+      <div class="add-grid">
         <button class="add-card" data-add="button">
           <span class="add-shape shape-button"><span data-i18n="JOUER">JOUER</span></span>
           <span class="add-name" data-i18n="Bouton">Bouton</span>
           <span class="add-desc" data-i18n="Cliquer = action">Cliquer = action</span>
         </button>
+      </div>
+      <div class="add-cat" data-i18n="catContent">Contenu</div>
+      <div class="add-grid">
         <button class="add-card" data-add="text">
           <span class="add-shape shape-text" data-i18n="Texte">Texte</span>
           <span class="add-name" data-i18n="Texte">Texte</span>
           <span class="add-desc" data-i18n="Titre, description…">Titre, description…</span>
         </button>
+      </div>
+      <div class="add-cat" data-i18n="catVisual">Visuel</div>
+      <div class="add-grid">
         <button class="add-card" data-add="decor">
           <span class="add-shape shape-decor"><span></span></span>
           <span class="add-name" data-i18n="Barre décor">Barre décor</span>
@@ -111,67 +140,18 @@
         <h2 data-i18n="Éléments de l'écran">Éléments de l'écran</h2>
         <span id="layersCount" class="badge-count">0</span>
       </div>
+      <input id="layersSearch" class="search-input" type="search" data-i18n-ph="layersSearchPh" placeholder="Rechercher un élément…" data-i18n-aria="layersSearchPh" aria-label="Rechercher un élément…" spellcheck="false">
       <p class="block-hint" data-i18n="Le haut de la liste est au premier plan. Réordonne avec les flèches.">Le haut de la liste est au premier plan. Réordonne avec les flèches.</p>
       <div id="layersList" class="layers-list"></div>
     </section>
 
-    <section class="panel-block">
-      <h2 data-i18n="Templates">Templates</h2>
-      <div class="template-list">
-        <div class="template-card">
-          <div class="template-info">
-            <strong data-i18n="Menu exemple">Menu exemple</strong>
-            <span data-i18n="PLAY / CREDITS recréés depuis ton code">PLAY / CREDITS recréés depuis ton code</span>
-          </div>
-          <button id="loadExampleBtn" class="btn btn-ghost btn-small" data-i18n="Recréer">Recréer</button>
-        </div>
-        <div class="template-card">
-          <div class="template-info">
-            <strong data-i18n="Boutique">Boutique</strong>
-            <span data-i18n="Articles + boutons Acheter (code custom)">Articles + boutons Acheter (code custom)</span>
-          </div>
-          <button class="btn btn-ghost btn-small" data-template="shop" data-i18n="+ Écran">+ Écran</button>
-        </div>
-        <div class="template-card">
-          <div class="template-info">
-            <strong data-i18n="Paramètres">Paramètres</strong>
-            <span data-i18n="Musique, qualité, volume réglables">Musique, qualité, volume réglables</span>
-          </div>
-          <button class="btn btn-ghost btn-small" data-template="settings" data-i18n="+ Écran">+ Écran</button>
-        </div>
-        <div class="template-card">
-          <div class="template-info">
-            <strong data-i18n="Pause">Pause</strong>
-            <span data-i18n="Reprendre / retour au menu">Reprendre / retour au menu</span>
-          </div>
-          <button class="btn btn-ghost btn-small" data-template="pause" data-i18n="+ Écran">+ Écran</button>
-        </div>
-        <div class="template-card">
-          <div class="template-info">
-            <strong>Knight Fall</strong>
-            <span data-i18n="Style boîtes texte (multilineTextBox, zéro mesh Box)">Style boîtes texte (multilineTextBox, zéro mesh Box)</span>
-          </div>
-          <button class="btn btn-ghost btn-small" data-template="knight" data-i18n="+ Écrans">+ Écrans</button>
-        </div>
-      </div>
+    <div class="panel-foot">
       <button id="newProjectBtn" class="btn btn-danger-ghost btn-block" data-i18n="Nouveau projet vide">Nouveau projet vide</button>
-    </section>
-
-    <section class="panel-block help-block">
-      <h2 data-i18n="Aide rapide">Aide rapide</h2>
-      <ul class="help-list">
-        <li data-i18n-html="help1"><strong>Glisser</strong> un élément pour le déplacer, coin bas-droit pour le redimensionner.</li>
-        <li data-i18n-html="help2"><strong>Flèches</strong> du clavier : déplacer au pas (Maj = grand pas). <strong>Suppr</strong> : supprimer. <strong>Ctrl+D</strong> : dupliquer. <strong>Ctrl+S</strong> : enregistrer le projet. <strong>Maj+molette</strong> : zoomer l'aperçu.</li>
-        <li data-i18n-html="help3"><strong>Clic droit</strong> sur un élément ou sur le canevas : petit menu avec les actions et leurs raccourcis.</li>
-        <li data-i18n-html="help4">Un bouton peut <strong>changer d'écran</strong>, <strong>démarrer la partie</strong> ou exécuter ton <strong>code custom</strong> (variable <code>p</code> = joueur).</li>
-        <li data-i18n-html="help5"><strong>Aperçu joueur</strong> (bouton en haut) : caméra dynamique qui suit ta souris, clics simulés et navigation entre écrans — plus le mode <strong>Démo auto</strong> qui teste ton parcours tout seul.</li>
-        <li data-i18n-html="help6"><strong>Double-clic</strong> sur un bouton ou un texte pour éditer son libellé directement sur l'élément (Entrée pour valider, Échap pour annuler) — sans passer par les propriétés. Poignées de redimensionnement aux coins haut-gauche et bas-droit.</li>
-        <li data-i18n-html="help7">Le code généré utilise exactement les mêmes APIs que ton menu d'origine — colle-le dans un bloc <code>//s</code>.</li>
-      </ul>
-    </section>
+    </div>
   </aside>
+  <div class="resizer resizer-left" id="resizerLeft" data-i18n-title="resizePanel" title="Resize panel"><button id="leftCollapseBtn" class="panel-collapse-btn" data-i18n-title="collapseLeft" title="Collapse panel" aria-label="Collapse panel">‹</button></div>
 
-  <!-- ===================== Aperçu central ===================== -->
+  <!-- ===================== Espace central : canevas ===================== -->
   <section class="stage">
     <div id="playerBar" class="player-bar" hidden>
       <span class="player-badge" data-i18n="Aperçu joueur">Aperçu joueur</span>
@@ -207,30 +187,53 @@
       <div class="player-log-head">
         <strong data-i18n="Console joueur">Console joueur</strong>
         <span data-i18n-html="playerLogHeadHtml">Actions testées, transitions d’écran et appels du code personnalisé (<code>api.log()</code>…)</span>
+        <select id="consoleFilter" class="select-input console-filter" data-i18n-aria="Console joueur" aria-label="Console joueur">
+          <option value="all" data-i18n="logAll">Tout</option>
+          <option value="error" data-i18n="logErrors">Erreurs</option>
+          <option value="action" data-i18n="logActions">Actions</option>
+          <option value="info" data-i18n="logInfo">Infos</option>
+        </select>
         <button id="playerClearLogBtn" class="btn btn-ghost btn-small" data-i18n="Effacer">Effacer</button>
       </div>
       <div id="playerLog" class="player-log-body" aria-live="polite"></div>
     </div>
     <footer class="stage-footer">
       <span id="selectionInfo">Aucun élément sélectionné</span>
+      <span class="stage-footer-mid">
+        <label class="check-inline" data-i18n-title="Magnétisme sur la grille pendant les déplacements" title="Magnétisme sur la grille pendant les déplacements">
+          <input type="checkbox" id="snapToggle" checked> <span data-i18n="Grille magnétique">Grille magnétique</span>
+        </label>
+        <label class="check-inline" data-i18n-title="Afficher les éléments des autres écrans en semi-transparence" title="Afficher les éléments des autres écrans en semi-transparence">
+          <input type="checkbox" id="ghostToggle"> <span data-i18n="Fantôme des autres écrans">Fantôme des autres écrans</span>
+        </label>
+      </span>
       <span class="stage-footer-right">
+        <span class="zoom-control" data-i18n-title="Zoom de l'aperçu" title="Zoom de l'aperçu">
+          <button id="zoomOutBtn" class="icon-btn small" data-i18n-aria="Zoomer moins" aria-label="Zoomer moins">−</button>
+          <input id="zoomRange" type="range" min="55" max="220" value="100" step="5" data-i18n-aria="Niveau de zoom" aria-label="Niveau de zoom">
+          <button id="zoomInBtn" class="icon-btn small" data-i18n-aria="Zoomer plus" aria-label="Zoomer plus">+</button>
+          <button id="zoomFitBtn" class="btn btn-ghost btn-small" data-i18n="Ajuster">Ajuster</button>
+        </span>
         <span id="zoomInfo">100 %</span>
         <span class="dot-sep">•</span>
         <span data-i18n="Repère : centre de l'écran = (0, 0)">Repère : centre de l'écran = (0, 0)</span>
       </span>
     </footer>
   </section>
+  <div class="resizer resizer-right" id="resizerRight" data-i18n-title="resizePanel" title="Resize panel"><button id="rightCollapseBtn" class="panel-collapse-btn" data-i18n-title="collapseRight" title="Collapse panel" aria-label="Collapse panel">›</button></div>
 
-  <!-- ===================== Panneau de droite ===================== -->
-  <aside class="sidebar sidebar-right">
-    <div class="right-tabs" role="tablist">
-      <button class="right-tab is-active" data-right-tab="element" role="tab" data-i18n="Élément">Élément</button>
-      <button class="right-tab" data-right-tab="screen" role="tab" data-i18n="Écran">Écran</button>
-      <button class="right-tab" data-right-tab="project" role="tab" data-i18n="Projet">Projet</button>
+  <!-- ===================== Panneau de droite : propriétés ===================== -->
+  <aside class="panel panel-right" id="rightPanel">
+    <div class="right-head">
+      <div class="right-tabs" role="tablist">
+        <button class="right-tab is-active" data-right-tab="element" role="tab" data-i18n="Élément">Élément</button>
+        <button class="right-tab" data-right-tab="screen" role="tab" data-i18n="Écran">Écran</button>
+        <button class="right-tab" data-right-tab="project" role="tab" data-i18n="Projet">Projet</button>
+      </div>
     </div>
     <div id="propPanel" class="prop-panel"></div>
   </aside>
-</main>
+</div>
 
 <!-- ===================== Modale code ===================== -->
 <div id="codeModal" class="modal-overlay" hidden>
@@ -241,6 +244,7 @@
         <p id="codeMeta" class="modal-meta"></p>
       </div>
       <div class="modal-actions">
+        <input id="codeSearch" class="search-input code-search" type="search" data-i18n-ph="codeSearchPh" placeholder="Rechercher dans le code…" data-i18n-aria="codeSearchPh" aria-label="Rechercher dans le code…" spellcheck="false">
         <button id="copyCodeBtn" class="btn btn-primary">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <span data-i18n="Copier le code">Copier le code</span>
@@ -262,6 +266,138 @@
   </div>
 </div>
 
+<!-- ===================== Vue Templates ===================== -->
+<div id="templatesModal" class="modal-overlay" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="templatesTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="templatesTitle" data-i18n="Templates">Templates</h3>
+        <p class="modal-meta" data-i18n="tplSub">Ajoute des écrans prêts à l'emploi à ton projet</p>
+      </div>
+      <div class="modal-actions">
+        <input id="tplSearch" class="search-input" type="search" data-i18n-ph="tplSearchPh" placeholder="Rechercher un template…" data-i18n-aria="tplSearchPh" aria-label="Rechercher un template…" spellcheck="false">
+        <button class="icon-btn modal-close-btn" data-i18n-aria="Fermer" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="tpl-grid">
+      <div class="template-card tpl-card">
+        <div class="template-info">
+          <strong data-i18n="Menu exemple">Menu exemple</strong>
+          <span data-i18n="PLAY / CREDITS recréés depuis ton code">PLAY / CREDITS recréés depuis ton code</span>
+          <span class="tpl-count" data-i18n="tplTwoScreens">2 écrans</span>
+        </div>
+        <button id="loadExampleBtn" class="btn btn-ghost btn-small" data-i18n="Recréer">Recréer</button>
+      </div>
+      <div class="template-card tpl-card">
+        <div class="template-info">
+          <strong data-i18n="Boutique">Boutique</strong>
+          <span data-i18n="Articles + boutons Acheter (code custom)">Articles + boutons Acheter (code custom)</span>
+          <span class="tpl-count" data-i18n="tplOneScreen">1 écran</span>
+        </div>
+        <button class="btn btn-ghost btn-small" data-template="shop" data-i18n="+ Écran">+ Écran</button>
+      </div>
+      <div class="template-card tpl-card">
+        <div class="template-info">
+          <strong data-i18n="Paramètres">Paramètres</strong>
+          <span data-i18n="Musique, qualité, volume réglables">Musique, qualité, volume réglables</span>
+          <span class="tpl-count" data-i18n="tplOneScreen">1 écran</span>
+        </div>
+        <button class="btn btn-ghost btn-small" data-template="settings" data-i18n="+ Écran">+ Écran</button>
+      </div>
+      <div class="template-card tpl-card">
+        <div class="template-info">
+          <strong data-i18n="Pause">Pause</strong>
+          <span data-i18n="Reprendre / retour au menu">Reprendre / retour au menu</span>
+          <span class="tpl-count" data-i18n="tplOneScreen">1 écran</span>
+        </div>
+        <button class="btn btn-ghost btn-small" data-template="pause" data-i18n="+ Écran">+ Écran</button>
+      </div>
+      <div class="template-card tpl-card">
+        <div class="template-info">
+          <strong>Knight Fall</strong>
+          <span data-i18n="Style boîtes texte (multilineTextBox, zéro mesh Box)">Style boîtes texte (multilineTextBox, zéro mesh Box)</span>
+          <span class="tpl-count" data-i18n="tplFiveScreens">5 écrans</span>
+        </div>
+        <button class="btn btn-ghost btn-small" data-template="knight" data-i18n="+ Écrans">+ Écrans</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Vue Aide ===================== -->
+<div id="helpModal" class="modal-overlay" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="helpTitle" data-i18n="navHelp">Aide</h3>
+        <p class="modal-meta" data-i18n="helpSub">Tout ce qu'il faut pour créer ton menu Bloxd</p>
+      </div>
+      <div class="modal-actions">
+        <button class="icon-btn modal-close-btn" data-i18n-aria="Fermer" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="help-body">
+      <h4 data-i18n="helpSecStartT">Prise en main</h4>
+      <ul class="help-list">
+        <li data-i18n-html="help1"><strong>Glisser</strong> un élément pour le déplacer, coin bas-droit pour le redimensionner.</li>
+        <li data-i18n-html="help2"><strong>Flèches</strong> du clavier : déplacer au pas (Maj = grand pas). <strong>Suppr</strong> : supprimer. <strong>Ctrl+D</strong> : dupliquer. <strong>Ctrl+S</strong> : enregistrer le projet. <strong>Maj+molette</strong> : zoomer l'aperçu.</li>
+        <li data-i18n-html="help3"><strong>Clic droit</strong> sur un élément ou sur le canevas : petit menu avec les actions et leurs raccourcis.</li>
+        <li data-i18n-html="help4">Un bouton peut <strong>changer d'écran</strong>, <strong>démarrer la partie</strong> ou exécuter ton <strong>code custom</strong> (variable <code>p</code> = joueur).</li>
+        <li data-i18n-html="help5"><strong>Aperçu joueur</strong> (bouton en haut) : caméra dynamique qui suit ta souris, clics simulés et navigation entre écrans — plus le mode <strong>Démo auto</strong> qui teste ton parcours tout seul.</li>
+        <li data-i18n-html="help6"><strong>Double-clic</strong> sur un bouton ou un texte pour éditer son libellé directement sur l'élément (Entrée pour valider, Échap pour annuler) — sans passer par les propriétés. Poignées de redimensionnement aux coins haut-gauche et bas-droit.</li>
+        <li data-i18n-html="help7">Le code généré utilise exactement les mêmes APIs que ton menu d'origine — colle-le dans un bloc <code>//s</code>.</li>
+      </ul>
+      <h4 data-i18n="helpSecElementsT">Créer des éléments</h4>
+      <p data-i18n-html="helpSecElementsB">Depuis le panneau de gauche, ajoute des <strong>panneaux</strong>, <strong>boutons</strong>, <strong>textes</strong> et <strong>barres décoratives</strong>. Clique un élément pour le sélectionner, glisse-le pour le déplacer, tire les coins pour le redimensionner. Maj+clic sélectionne plusieurs éléments ; la liste de gauche permet de réordonner par glisser-déposer, verrouiller ou masquer.</p>
+      <h4 data-i18n="helpSecScreensT">Écrans et navigation</h4>
+      <p data-i18n-html="helpSecScreensB">Crée autant d'<strong>écrans</strong> que tu veux avec « + Écran ». L'écran marqué ★ est l'écran d'accueil affiché à l'arrivée du joueur. Dans les propriétés d'un bouton, choisis « Aller vers un écran » pour créer la navigation entre tes écrans.</p>
+      <h4 data-i18n="helpSecActionsT">Actions des boutons</h4>
+      <p data-i18n-html="helpSecActionsB">Un bouton peut <strong>changer d'écran</strong>, <strong>démarrer la partie</strong> (téléport au spawn, HUD restauré) ou exécuter ton <strong>code personnalisé</strong>. La zone de clic peut être élargie pour rendre les clics plus tolérants.</p>
+      <h4 data-i18n="helpSecCustomT">Code personnalisé</h4>
+      <p data-i18n-html="helpSecCustomB">Dans les propriétés du bouton, choisis « Exécuter mon code personnalisé » et écris du JavaScript Bloxd : la variable <code>p</code> est le joueur qui a cliqué, et <code>api.log()</code> écrit dans la console de l'aperçu. Ton snippet est injecté tel quel dans le code généré.</p>
+      <h4 data-i18n="helpSecExportT">Exporter et installer dans Bloxd</h4>
+      <p data-i18n-html="helpSecExportB">Clique « Voir le code », copie le code généré et colle-le dans un <strong>bloc Code</strong> de ton monde Bloxd (préfixe <code>//s</code> si ton bloc l'attend). Tu peux aussi télécharger le fichier <code>.js</code>. Exporte ton projet en JSON pour le sauvegarder et le réimporter plus tard.</p>
+      <h4 data-i18n="shortcutsTitle">Raccourcis clavier</h4>
+      <input id="shortcutsSearch" class="search-input" type="search" data-i18n-ph="shortcutsSearchPh" placeholder="Rechercher un raccourci…" data-i18n-aria="shortcutsSearchPh" aria-label="Rechercher un raccourci…" spellcheck="false">
+      <div id="shortcutsList" class="shortcuts-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Vue À propos ===================== -->
+<div id="aboutModal" class="modal-overlay" hidden>
+  <div class="modal modal-about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="aboutTitle" data-i18n="navAbout">À propos</h3>
+      </div>
+      <div class="modal-actions">
+        <button class="icon-btn modal-close-btn" data-i18n-aria="Fermer" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="about-body">
+      <div class="logo about-logo" aria-hidden="true">
+        <span class="logo-bar logo-bar-1"></span>
+        <span class="logo-bar logo-bar-2"></span>
+        <span class="logo-bar logo-bar-3"></span>
+      </div>
+      <h4>Bloxd UI Editor</h4>
+      <p data-i18n="aboutDesc">Éditeur visuel pour créer des interfaces Bloxd custom, sans coder la structure.</p>
+      <h5 data-i18n="creditsTitle">Crédits</h5>
+      <ul class="credits-list">
+        <li><strong>Killburnpro (@jack_19987)</strong></li>
+        <li><strong>K4miNoK4mi (@k4minok4mi)</strong></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
 <div id="contextMenu" class="context-menu" hidden role="menu" data-i18n-aria="Menu contextuel" aria-label="Menu contextuel">
   <div id="contextMenuTitle" class="context-menu-title"></div>
   <div id="contextMenuItems"></div>
@@ -269,8 +405,8 @@
 
 <div id="toast" class="toast" role="status"></div>
 
-<script src="presets.js?v=20261223-2"></script>
-<script src="codegen.js?v=20261223-2"></script>
-<script src="app.js?v=20261223-2"></script>
+<script src="presets.js?v=20261223-3"></script>
+<script src="codegen.js?v=20261223-3"></script>
+<script src="app.js?v=20261223-3"></script>
 </body>
 </html>
