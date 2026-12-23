@@ -408,6 +408,10 @@ function compiles(code, label) {
   // ancre attendue x ≈ -6.4, z ≈ 8 (même plan, aucune rotation).
   const panelAnchor = positions.find((pos) => Math.abs(pos[0] + 6.4) < 0.06 && Math.abs(pos[2] - 8) < 0.06);
   assert(panelAnchor, "ancre du panneau Knight inattendue : " + JSON.stringify(positions.slice(0, 3)));
+  // Décalage vertical calibré en jeu : l'ancre Y du panneau intègre tbUpOffset = 2.86
+  // (mesuré : la boîte visuelle était rendue ~0.76u au-dessus de sa zone de clic).
+  assert(code.includes("tbUpOffset = 2.86"), "tbUpOffset calibré absent du code généré");
+  assert(Math.abs(panelAnchor[1] - 10.24) < 0.06, "ancre panneau Y inattendue : " + panelAnchor[1]);
 }
 
 console.log("Tous les tests passent ✓");

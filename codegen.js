@@ -236,7 +236,7 @@ function meshRefreshAll() {
 // Chaque boite (panneau, bouton, decor, texte) est une ancre minuscule portant
 // un multilineTextBox : le fond colore dessine la boite, le contenu (espaces +
 // caracteres de hauteur) est dimensionne pour remplir la boite. Aucun mesh Box.
-const tbRef = 3, tbPx = 1 / 320, tbRightOffset = 0.6, tbUpOffset = 2.1
+const tbRef = 3, tbPx = 1 / 320, tbRightOffset = 0.6, tbUpOffset = 2.86 // decalage vertical calibre en jeu (rendu vs zone de clic)
 let tbUnit = (a) => { let l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l] }
 let tbAdd = (a, b, k) => [a[0] + b[0] * (k || 1), a[1] + b[1] * (k || 1), a[2] + b[2] * (k || 1)]
 menu.tbEye = menu.camera.slice()
