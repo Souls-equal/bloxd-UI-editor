@@ -381,8 +381,8 @@ function compiles(code, label) {
   assert(Math.abs(parseFloat(mw[1]) - 418.8) < 1, "PLAY w_px inattendu : " + mw[1]);
   const bz = /"z":\s*([0-9.]+)/.exec(code.split("bounds:")[1] || "");
   assert(bz && parseFloat(bz[1]) > 7.5, "bounds z hors plan : " + (bz && bz[1]));
-  // Ancres : décalées en -x monde depuis le centre de la boîte, même plan (z).
-  // L'ancien placement (rotation autour de l'œil) décalait les grandes boîtes.
+  // Ancres : placement uiLib 1.1.0 (shapeBox) — rotation inverse autour de
+  // l'œil, car le billboard multilineTextBox est orienté face à la caméra.
   const positions = [];
   let nid = 5000;
   const apiMock = {
@@ -409,14 +409,14 @@ function compiles(code, label) {
   // en 4 bandes bordure + 4 bandes remplissage adjacentes.
   assert(code.includes("fond_knight_border_1") && code.includes("fond_knight_border_4"), "bandes bordure du panneau absentes");
   assert(code.includes("fond_knight_1") && code.includes("fond_knight_4"), "bandes remplissage du panneau absentes");
-  // Premiere bande bordure : centre (-4.05, 11.55), demi-largeur emise 1.84 + offset 0.6 ;
-  // ancre attendue x ≈ -6.49, y ≈ 9.35, z ≈ 8 (même plan, aucune rotation).
-  const panelAnchor = positions.find((pos) => Math.abs(pos[0] + 6.49) < 0.06 && Math.abs(pos[2] - 8) < 0.06);
+  // Premiere bande bordure du panneau : centre (-4.09, 10.59), largeur emise
+  // ~3.75u ; placement uiLib : rotation autour de l'œil, haut a 2.1 au-dessus
+  // de l'ancre -> ancre x ≈ -5.92, y ≈ 10.03, z ≈ 6.22.
+  const panelAnchor = positions.find((pos) => Math.abs(pos[0] + 5.92) < 0.06 && Math.abs(pos[2] - 6.22) < 0.06);
   assert(panelAnchor, "ancre du panneau Knight inattendue : " + JSON.stringify(positions.slice(0, 3)));
-  // Décalage vertical calibré en jeu : l'ancre Y intègre tbUpOffset = 2.78
-  // (mesuré sur captures : rendu ~0.68u au-dessus de la zone de clic à 2.1).
-  assert(code.includes("tbUpOffset = 2.78"), "tbUpOffset calibré absent du code généré");
-  assert(Math.abs(panelAnchor[1] - 9.35) < 0.08, "ancre panneau Y inattendue : " + panelAnchor[1]);
+  // Décalage vertical : loi uiLib 1.1.0 (shapeBox, pos.y = top - 2.1).
+  assert(code.includes("tbUpOffset = 2.1"), "tbUpOffset uiLib absent du code généré");
+  assert(Math.abs(panelAnchor[1] - 10.03) < 0.08, "ancre panneau Y inattendue : " + panelAnchor[1]);
 }
 
 console.log("Tous les tests passent ✓");
