@@ -87,4 +87,22 @@ function compiles(code, label) {
   assert(warnings.some((w) => w.includes("écran supprimé")), "avertissement cible supprimée absent");
 }
 
+// 7. Correction verticale des textes : les labels sont relevés dans le code généré
+//    (les nametags Bloxd s'affichent plus bas que leur position).
+{
+  const project = presets.createDefaultProject();
+  const code = codegen.generateBloxdCode(project);
+  assert(compiles(code), "code avec correction verticale invalide");
+  assert(code.includes("textLift: 0.13"), "textLift absent du menu généré");
+  // PLAY : centre bouton y=9.7, police 38px -> relevé de 0.13 => 9.83
+  assert(code.includes("[0,9.83,"), "label PLAY non relevé de 0.13");
+  // Titre : centre y=10.95, police 52px -> relevé de 0.13 * 52/38 ≈ 0.178 => 11.128
+  assert(code.includes("[0,11.128,"), "titre non relevé proportionnellement");
+  // Avec une correction à 0, les labels restent à leur position d'origine.
+  project.settings.textLift = 0;
+  const codeZero = codegen.generateBloxdCode(project);
+  assert(codeZero.includes("[0,9.7,"), "avec textLift=0 le label PLAY devrait rester à 9.7");
+  assert(!codeZero.includes("[0,9.83,"), "avec textLift=0 aucun relevé ne devrait subsister");
+}
+
 console.log("Tous les tests passent ✓");

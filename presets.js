@@ -81,7 +81,8 @@
       spawnPos: [0, 5, 0],
       fov: 65,
       blendMs: 700,
-      hideHud: true
+      hideHud: true,
+      textLift: 0.13
     };
   }
 
