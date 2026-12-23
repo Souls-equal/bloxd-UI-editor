@@ -1,0 +1,122 @@
+# Bloxd UI Editor
+
+Un éditeur visuel pour créer des **menus / UIs custom illimités** sur Bloxd, sans écrire la structure à la main.
+
+Tu places des panneaux, boutons, textes et barres décoratives sur un aperçu (glisser-déposer, redimensionnement,
+propriétés de style et de position), tu organises autant d'**écrans** que tu veux, tu définis les actions des boutons —
+puis l'éditeur génère le code JavaScript Bloxd complet, basé sur les mêmes APIs que le menu manuel classique
+(`attemptCreateMeshEntity`, `nameTagInfo`, caméra fixe `gameCamera`, raycast du curseur…), prêt à coller dans ton bloc `//s`.
+
+## Démarrage rapide
+
+Aucun build, aucun serveur nécessaire : ouvre simplement `index.html` dans un navigateur.
+
+Pour un aperçu local classique :
+
+```bash
+python3 -m http.server 5173 --bind 0.0.0.0
+# puis http://localhost:5173
+```
+
+## Utiliser l'éditeur
+
+### Éléments
+
+- **Panneau** — fond de fenêtre/carte (bordure + remplissage, comme dans l'exemple).
+- **Bouton** — panneau cliquable avec libellé intégré et action au clic.
+- **Texte** — libellé nametag (titre, description…).
+- **Barre décor** — accent coloré fin (les traits sous les titres de l'exemple).
+
+Glisse les éléments dans l'aperçu, redimensionne-les par le coin bas-droit, ou règle les valeurs
+(précises au centième) dans le panneau de droite. Raccourcis clavier : flèches pour nudger,
+`Suppr` pour supprimer, `Ctrl+D` pour dupliquer, `Ctrl+Z` / `Ctrl+Y` pour annuler/rétablir.
+
+La liste de gauche (« Éléments de l'écran ») gère l'ordre des plans (premier plan en haut),
+la duplication et le masquage temporaire dans l'aperçu.
+
+### Écrans illimités
+
+Chaque onglet en haut est un écran du menu. Ajoute, duplique, renomme et supprime des écrans librement.
+L'écran marqué **★** est l'écran d'accueil, affiché à la connexion du joueur.
+
+### Actions des boutons
+
+Quatre possibilités, choisies dans les propriétés du bouton :
+
+| Action | Effet |
+| --- | --- |
+| **Aucune** | Le bouton est décoratif (mais reste détecté comme cliquable). |
+| **Aller vers un écran…** | Affiche l'écran choisi (navigation menu → crédits, boutique…). |
+| **Démarrer la partie** | Ferme le menu, restaure physique/inventaire/HUD et téléporte le joueur au point de spawn défini. |
+| **Code personnalisé…** | Ton snippet est injecté dans `activateAction` du code généré. Variable `p` = le joueur qui a cliqué (ex. `api.log("Achat")`, `api.setPosition(p, …)`, tes propres variables…). |
+
+Bonus repris de ton menu d'origine : la **zone de clic élargie** (marge réglable autour du visuel)
+rend le clic tolérant grâce au raycast du curseur.
+
+### Aperçu joueur
+
+Le bouton **▶ Aperçu joueur** (en haut) lance une simulation de ce que verra un joueur dans Bloxd :
+
+- tu arrives sur l'écran d'accueil, puis tu **cliques les boutons** (zone élargie incluse) pour tester la navigation entre écrans, avec la transition de la caméra ;
+- les actions **Démarrer la partie** affichent une fausse vue de jeu (spawn, HUD restauré) avec un retour au menu pour continuer le test ;
+- les actions **Code personnalisé** sont réellement exécutées dans le navigateur avec un faux `api` : les `api.log()` et les autres appels (`setPosition`, `setClientOption`…) apparaissent dans la **console joueur** affichée sous l'aperçu ;
+- `↺ Recommencer` (ou touche `R`) relance la simulation, `Échap` ou « Quitter l'aperçu » revient à l'édition.
+
+C'est le moyen le plus rapide de valider un parcours menu complet avant d'ouvrir Bloxd.
+
+### Onglet Projet
+
+Caméra (position et point visé), position du joueur pendant le menu, position de spawn,
+FOV, transitions, HUD masqué ou non, et plan de l'UI (centre Y, profondeur Z).
+Les valeurs par défaut reproduisent celles de l'exemple (`camera [0,9,0]`, `lookAt [0,9,8]`, etc.).
+
+### Templates
+
+- **Menu exemple** — recrée PLAY / CREDITS de l'exemple fourni.
+- **Boutique**, **Paramètres**, **Pause** — écrans prêts à l'emploi, ajoutés à ton projet courant.
+
+### Sauvegarde
+
+- Le projet est **sauvegardé automatiquement** dans le navigateur (localStorage).
+- `Projet JSON` télécharge le projet ; `Importer` le recharge. Idéal pour partager un menu ou le versionner.
+- `Voir le code` ouvre le code Bloxd généré : copie-le ou télécharge-le en `.js`.
+  Un contrôle de cohérence signale les problèmes éventuels (bouton vers un écran supprimé, élément hors cadre caméra…).
+
+## Utiliser le code généré dans Bloxd
+
+1. Copie le code depuis l'éditeur (bouton **Voir le code** → **Copier le code**).
+2. Colle-le dans un bloc de script Bloxd (`//s` si ton bloc l'attend).
+3. Pour les actions personnalisées, cherche `Code personnalise` dans le fichier et complète les snippets.
+
+Le fichier [`examples/menu-exemple.js`](examples/menu-exemple.js) est le code généré à partir du preset par défaut :
+tu peux le comparer ligne à ligne avec un menu écrit à la main pour voir la correspondance
+(`makeMesh`, `addLabel`, `showScreen` généralisé, `raycastMenu` sur les zones des boutons…).
+
+## Structure du dépôt
+
+| Fichier | Rôle |
+| --- | --- |
+| `index.html` | Structure de la page de l'éditeur |
+| `styles.css` | Thème sombre de l'éditeur et rendu de l'aperçu |
+| `app.js` | Logique de l'éditeur (aperçu drag/resize, écrans, propriétés, historique, import/export) |
+| `presets.js` | Fabrique de projets/écrans/éléments et templates (utilisable hors navigateur) |
+| `codegen.js` | Génération du code Bloxd + validation du projet (utilisable hors navigateur) |
+| `examples/menu-exemple.js` | Exemple de code généré, prêt à coller |
+| `tests/codegen.test.js` | Tests du générateur et des presets |
+
+## Tests
+
+```bash
+node tests/codegen.test.js
+```
+
+Vérifie que le preset d'exemple et les templates génèrent un code syntaxiquement valide,
+que les snippets custom sont injectés, que les clés générées sont uniques même avec des noms dupliqués,
+et que la validation détecte les cibles supprimées.
+
+## Notes techniques
+
+- Tous les meshes sont des `Box` créés via `api.attemptCreateMeshEntity("Box", …)`, à l'identique de l'exemple.
+- Les textes sont des meshes quasi ponctuels portant un `nameTagInfo` transparent, comme dans l'exemple.
+- La superposition est gérée par la profondeur Z : les éléments récents (premier plan) sont placés plus près de la caméra.
+- Aucune dépendance externe : HTML/CSS/JS vanilla.
